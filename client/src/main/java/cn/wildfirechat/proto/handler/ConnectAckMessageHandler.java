@@ -3,6 +3,7 @@ package cn.wildfirechat.proto.handler;
 import com.comsince.github.core.ByteBufferList;
 import com.comsince.github.push.Header;
 import com.comsince.github.push.Signal;
+import com.comsince.github.push.SubSignal;
 import com.google.protobuf.InvalidProtocolBufferException;
 
 import cn.wildfirechat.proto.JavaProtoLogic;
@@ -23,6 +24,13 @@ public class ConnectAckMessageHandler extends AbstractMessageHandler {
 
     @Override
     public void processMessage(Header header, ByteBufferList byteBufferList) {
+        boolean accepted = header.getSubSignal() == SubSignal.CONNECTION_ACCEPTED;
+        logger.i(TAG,"connect ack subSignal "+header.getSubSignal());
+        //登录成功才算真正连上：置为已连接、开始心跳
+        protoService.onConnectAck(accepted);
+        if(!accepted){
+            return;
+        }
         try {
             WFCMessage.ConnectAckPayload connectAckPayload = WFCMessage.ConnectAckPayload.parseFrom(byteBufferList.getAllByteArray());
             long lastMessageSeq = protoService.getImMemoryStore().getLastMessageSeq();

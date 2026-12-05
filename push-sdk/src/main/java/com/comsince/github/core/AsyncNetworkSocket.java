@@ -10,10 +10,12 @@ import com.comsince.github.logger.Log;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.ByteBuffer;
-import java.nio.channels.CancelledKeyException;
 import java.nio.channels.DatagramChannel;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.SocketChannel;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
 
 public class AsyncNetworkSocket implements AsyncSocket {
 
@@ -57,6 +59,8 @@ public class AsyncNetworkSocket implements AsyncSocket {
             // turn write off
             mKey.interestOps(~SelectionKey.OP_WRITE & mKey.interestOps());
         }
+        // 先把发送队列里积压的数据写出去，flushWriteQueue 会在没写完时重新打开 OP_WRITE
+        flushWriteQueue();
         if (mWriteableHandler != null)
             mWriteableHandler.onWriteable();
     }
@@ -70,55 +74,146 @@ public class AsyncNetworkSocket implements AsyncSocket {
         mKey = key;
     }
     
+    /**
+     * 一次待发送的写请求：data 是这一帧剩余未写出的数据，callback 在整帧写完或失败时回调一次
+     */
+    private static class PendingWrite {
+        final ByteBufferList data;
+        final CompletedCallback callback;
+
+        PendingWrite(ByteBufferList data, CompletedCallback callback) {
+            this.data = data;
+            this.callback = callback;
+        }
+    }
+
+    /**
+     * 发送队列。所有写请求按调用顺序排队，在 selector 线程上逐个写出：
+     * 一帧没写完（发送缓冲区满）就停下等 OP_WRITE，后面的帧不会插队，也不会把前一帧的剩余数据弄丢。
+     * 访问需持有队列自身的锁（closeInternal 可能在其他线程调用）。
+     */
+    private final ArrayDeque<PendingWrite> writeQueue = new ArrayDeque<PendingWrite>();
+
     @Override
     public void write(final ByteBufferList list) {
+        write(list, null);
+    }
+
+    /**
+     * 把 list 中的全部数据放入发送队列（调用后 list 被清空，调用方不应再使用其中的数据）。
+     * 不阻塞调用线程；整帧写完后以 null 回调 callback，连接已断或写异常时以异常回调。
+     */
+    public void write(final ByteBufferList list, final CompletedCallback callback) {
+        final ByteBufferList data = new ByteBufferList();
+        list.get(data);
+        if (data.remaining() == 0) {
+            if (callback != null)
+                callback.onCompleted(null);
+            return;
+        }
+        synchronized (writeQueue) {
+            writeQueue.add(new PendingWrite(data, callback));
+        }
         if (mServer.getAffinity() != Thread.currentThread()) {
-            mServer.run(new Runnable() {
+            // 只投递不等待：selector 线程卡住时不能把发送线程一起拖死
+            mServer.post(new Runnable() {
                 @Override
                 public void run() {
-                    write(list);
+                    flushWriteQueue();
                 }
             });
             return;
         }
-        if (!mChannel.isConnected()) {
-            assert !mChannel.isChunked();
-            return;
-        }
+        flushWriteQueue();
+    }
 
-        try {
-            int before = list.remaining();
-            ByteBuffer[] arr = list.getAllArray();
-            int writeLength = mChannel.write(arr);
-            log.i("total send count="+before+" write length result="+writeLength);
-            list.addAll(arr);
-            handleRemaining(list.remaining());
-            mServer.onDataSent(before - list.remaining());
+    /**
+     * 在 selector 线程上按顺序写出发送队列，直到队列为空或发送缓冲区写满。
+     */
+    private void flushWriteQueue() {
+        List<PendingWrite> completed = null;
+        List<PendingWrite> failed = null;
+        IOException error = null;
+        boolean writeException = false;
+        synchronized (writeQueue) {
+            if (writeQueue.isEmpty())
+                return;
+            if (!mChannel.isConnected() || mKey == null || !mKey.isValid()) {
+                error = new IOException("socket not connected, drop " + writeQueue.size() + " pending write");
+                failed = new ArrayList<PendingWrite>(writeQueue);
+                writeQueue.clear();
+            } else {
+                try {
+                    while (!writeQueue.isEmpty()) {
+                        PendingWrite head = writeQueue.peek();
+                        int before = head.data.remaining();
+                        ByteBuffer[] arr = head.data.getAllArray();
+                        long writeLength = mChannel.write(arr);
+                        head.data.addAll(arr);
+                        log.i("total send count=" + before + " write length result=" + writeLength + " queue size=" + writeQueue.size());
+                        mServer.onDataSent(before - head.data.remaining());
+                        if (head.data.remaining() > 0) {
+                            // 发送缓冲区满，等 OP_WRITE 再继续写这一帧
+                            mKey.interestOps(SelectionKey.OP_WRITE | mKey.interestOps());
+                            log.i("handleRemaining start set write interestOps=" + mKey.interestOps() + " remaining=" + head.data.remaining());
+                            break;
+                        }
+                        writeQueue.poll();
+                        if (head.callback != null) {
+                            if (completed == null)
+                                completed = new ArrayList<PendingWrite>();
+                            completed.add(head);
+                        }
+                    }
+                    if (writeQueue.isEmpty()) {
+                        mKey.interestOps(~SelectionKey.OP_WRITE & mKey.interestOps());
+                    }
+                } catch (Exception e) {
+                    log.i("write message exception " + e.getMessage());
+                    error = e instanceof IOException ? (IOException) e : new IOException(e);
+                    writeException = true;
+                    failed = new ArrayList<PendingWrite>(writeQueue);
+                    writeQueue.clear();
+                }
+            }
         }
-        catch (IOException e) {
-            log.i("write message exception "+(e != null ? e.getMessage() : ""));
+        // 回调放在锁外执行
+        if (completed != null) {
+            for (PendingWrite w : completed)
+                w.callback.onCompleted(null);
+        }
+        if (failed != null) {
+            notifyWriteFailed(failed, error);
+        }
+        if (writeException) {
+            // 写异常说明连接已不可用，关闭并上报，由上层重连
             closeInternal();
-            reportEndPending(e);
-            reportClose(e);
+            reportEndPending(error);
+            reportClose(error);
         }
     }
-    
-    private void handleRemaining(int remaining) throws IOException {
-        if (!mKey.isValid())
-            throw new IOException(new CancelledKeyException());
-        if (remaining > 0) {
-            // chunked channels should not fail
-            assert !mChannel.isChunked();
-            // register for a write notification if a write fails
-            // turn write on
-            mKey.interestOps(SelectionKey.OP_WRITE | mKey.interestOps());
-            log.i("handleRemaining start set write interestOps="+mKey.interestOps());
-        }
-        else {
-            // turn write off
-            mKey.interestOps(~SelectionKey.OP_WRITE & mKey.interestOps());
+
+    private void notifyWriteFailed(List<PendingWrite> failed, Exception e) {
+        for (PendingWrite w : failed) {
+            if (w.callback != null)
+                w.callback.onCompleted(e);
         }
     }
+
+    /**
+     * 连接关闭时，队列中尚未写出的数据全部以失败回调
+     */
+    private void failPendingWrites() {
+        List<PendingWrite> failed;
+        synchronized (writeQueue) {
+            if (writeQueue.isEmpty())
+                return;
+            failed = new ArrayList<PendingWrite>(writeQueue);
+            writeQueue.clear();
+        }
+        notifyWriteFailed(failed, new IOException("socket closed, drop " + failed.size() + " pending write"));
+    }
+
     private ByteBufferList pending = new ByteBufferList();
 
     Allocator allocator;
@@ -207,6 +302,7 @@ public class AsyncNetworkSocket implements AsyncSocket {
         }
         catch (IOException e) {
         }
+        failPendingWrites();
     }
 
     WritableCallback mWriteableHandler;

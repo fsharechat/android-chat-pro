@@ -108,6 +108,8 @@ public class AndroidNIOClient implements ConnectCallback,DataCallback,CompletedC
         }
         receiveHeader = null;
         receiveBuffer.recycle();
+        //旧连接可能断在半个包头上，残留字节必须清掉，否则会和新连接的第一包（通常是 CONNECT_ACK）拼成错误包头
+        notAllHeader.recycle();
         if(asyncServer != null){
             asyncServer.stop();
             asyncServer = null;

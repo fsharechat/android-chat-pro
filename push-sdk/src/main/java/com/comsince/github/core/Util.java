@@ -198,6 +198,16 @@ public class Util {
     }
 
     public static void writeAll(final DataSink sink, final ByteBufferList bb, final CompletedCallback callback) {
+        if (sink instanceof AsyncNetworkSocket) {
+            // 走 socket 自己的发送队列：多次 writeAll 按顺序写出，不会互相覆盖 WritableCallback 而丢数据
+            ((AsyncNetworkSocket) sink).write(bb, callback);
+            return;
+        }
+        if (sink == null) {
+            if (callback != null)
+                callback.onCompleted(new IllegalStateException("sink is null"));
+            return;
+        }
         WritableCallback wc;
         sink.setWriteableCallback(wc = new WritableCallback() {
             @Override

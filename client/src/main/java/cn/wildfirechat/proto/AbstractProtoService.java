@@ -101,6 +101,9 @@ public abstract class AbstractProtoService implements PushMessageCallback {
     volatile Timer heartbeatTimer;
     volatile Timer reconnectTimer;
     volatile Timer heartbeatTimeoutTimer;
+    volatile Timer connectAckTimeoutTimer;
+    //发出 CONNECT 后等待 CONNECT_ACK 的最长时间，超时视为连接不可用，主动重连
+    private static final long CONNECT_ACK_TIMEOUT = 10 * 1000;
     volatile long currentReceiveMessageTime = 0;
 
     public AbstractProtoService(Context context,AlarmWrapper alarmWrapper){
@@ -117,6 +120,7 @@ public abstract class AbstractProtoService implements PushMessageCallback {
     }
 
     public void stopProtoService(){
+        cancelConnectAckTimeoutTimer();
         if(androidNIOClient != null){
             androidNIOClient.setPushMessageCallback(null);
             androidNIOClient.close();
@@ -162,6 +166,7 @@ public abstract class AbstractProtoService implements PushMessageCallback {
         heartbeatManager.reportHeartbeatExceptionTime(System.currentTimeMillis());
         JavaProtoLogic.onConnectionStatusChanged(ConnectionStatusUnconnected);
         cancelHeartTimer();
+        cancelConnectAckTimeoutTimer();
         if(!userDisconnect && reconnectNum <= 3){
             log.i("reconnect num "+reconnectNum);
             reconnectNum++;
@@ -179,15 +184,56 @@ public abstract class AbstractProtoService implements PushMessageCallback {
 
     }
 
+    /**
+     * TCP 建连成功。此时还没登录，只发 CONNECT，等 CONNECT_ACK 回来后才算真正连上
+     * （见 {@link #onConnectAck(boolean)}）。在此之前不发心跳、不把状态置为已连接，
+     * 避免 ACK 丢失时界面以为在线、消息逐条超时后反复重连。
+     */
     @Override
     public void onConnected() {
-        log.i("comsince connected");
+        log.i("comsince tcp connected, wait connect ack");
+        JavaProtoLogic.onConnectionStatusChanged(ConnectionStatusConnecting);
+        cancelReconnectTimer();
+        cancelHeartTimer();
+        sendConnectMessage();
+        scheduleConnectAckTimeout();
+    }
+
+    /**
+     * 收到 CONNECT_ACK。accepted 为 false 时服务端会主动关闭连接，由 receiveException 走重连逻辑。
+     */
+    public void onConnectAck(boolean accepted) {
+        cancelConnectAckTimeoutTimer();
+        if(!accepted){
+            log.e("connect ack refused");
+            return;
+        }
+        log.i("comsince connect ack accepted");
         reconnectNum = 0;
         JavaProtoLogic.onConnectionStatusChanged(ConnectionStatusConnected);
-        cancelReconnectTimer();
-        sendConnectMessage();
         cancelHeartbeatTimeoutTimer();
         sendHeartbeat(heartbeatManager.currentHeartInterval());
+    }
+
+    private void scheduleConnectAckTimeout(){
+        cancelConnectAckTimeoutTimer();
+        alarmWrapper.schedule(connectAckTimeoutTimer =
+                new Timer.Builder().period(CONNECT_ACK_TIMEOUT)
+                        .wakeup(true)
+                        .action(new Runnable() {
+                            @Override
+                            public void run() {
+                                log.i("connect ack timeout "+CONNECT_ACK_TIMEOUT+"ms, force reconnect");
+                                forceConnect();
+                            }
+                        }).build());
+    }
+
+    private void cancelConnectAckTimeoutTimer(){
+        if(connectAckTimeoutTimer != null){
+            alarmWrapper.cancel(connectAckTimeoutTimer);
+            connectAckTimeoutTimer = null;
+        }
     }
 
     /**
@@ -221,6 +267,7 @@ public abstract class AbstractProtoService implements PushMessageCallback {
                             clearSendMessageTimerMap();
                             cancelReconnectTimer();
                             cancelHeartTimer();
+                            cancelConnectAckTimeoutTimer();
                             current.close();
                             JavaProtoLogic.onConnectionStatusChanged(ConnectionStatusConnecting);
                             current.connect();
@@ -229,6 +276,7 @@ public abstract class AbstractProtoService implements PushMessageCallback {
                             clearSendMessageTimerMap();
                             cancelReconnectTimer();
                             cancelHeartTimer();
+                            cancelConnectAckTimeoutTimer();
                             JavaProtoLogic.onConnectionStatusChanged(ConnectionStatusConnecting);
                             current.connect();
                             break;
@@ -264,6 +312,7 @@ public abstract class AbstractProtoService implements PushMessageCallback {
             public void run() {
                 log.i("switchServer to host="+targetHost+" port="+targetPort);
                 cancelHeartTimer();
+                cancelConnectAckTimeoutTimer();
                 cancelReconnectTimer();
                 clearSendMessageTimerMap();
                 oldClient.setPushMessageCallback(null);
@@ -291,6 +340,7 @@ public abstract class AbstractProtoService implements PushMessageCallback {
                     clearSendMessageTimerMap();
                     cancelReconnectTimer();
                     cancelHeartTimer();
+                    cancelConnectAckTimeoutTimer();
                     resetHeartBeatManager();
                     current.close();
                     JavaProtoLogic.onConnectionStatusChanged(ConnectionStatusConnecting);
@@ -633,6 +683,7 @@ public abstract class AbstractProtoService implements PushMessageCallback {
     public void disConnect(int clearSession){
         imMemoryStore.stop();
         cancelHeartTimer();
+        cancelConnectAckTimeoutTimer();
         cancelReconnectTimer();
         userDisconnect = true;
         byte[] body = new byte[1];
