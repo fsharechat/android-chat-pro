@@ -63,6 +63,7 @@
     <color name="message_text_receive_dark">@color/ink</color>
     <color name="message_text_send_dark">#FFFFFF</color>
     <color name="message_text_link_receive_dark">@color/cobalt</color>
+    <!-- 发送气泡（蓝底白字）上的链接：#DCE4FF 单靠颜色与白字分不清，由 URLSpan 默认下划线标出，与 iOS 端一致 -->
     <color name="message_text_link_send_dark">#DCE4FF</color>
 
     <!--消息气泡-->
