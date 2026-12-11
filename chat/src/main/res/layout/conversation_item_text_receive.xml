@@ -12,7 +12,7 @@
     android:paddingRight="16dp"
     android:paddingBottom="8dp">
 
-    <TextView
+    <cn.wildfire.chat.kit.widget.LinkUnderlineTextView
         android:id="@+id/contentTextView"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

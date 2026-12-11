@@ -62,8 +62,9 @@
     <!--聊天消息文字-->
     <color name="message_text_receive_dark">@color/ink</color>
     <color name="message_text_send_dark">#FFFFFF</color>
-    <color name="message_text_link_receive_dark">@color/cobalt</color>
-    <!-- 发送气泡（蓝底白字）上的链接：#DCE4FF 单靠颜色与白字分不清，由 URLSpan 默认下划线标出，与 iOS 端一致 -->
+    <!-- 接收消息链接：参考微信深色（WeUI 深色链接色）的灰蓝，与 iOS 一致；cobalt #6E8BFF 在深色气泡上偏刺眼 -->
+    <color name="message_text_link_receive_dark">#7D90A9</color>
+    <!-- 发送气泡（蓝底白字）上的链接：#DCE4FF 单靠颜色与白字分不清，由 LinkUnderlineTextView 画的半透明下划线标出，与 iOS 端一致 -->
     <color name="message_text_link_send_dark">#DCE4FF</color>
 
     <!--消息气泡-->
@@ -77,7 +78,7 @@
     <color name="location_text_send">#FFFFFF</color>
     <color name="location_text_link_send">#DCE4FF</color>
     <color name="location_text_receive">@color/ink</color>
-    <color name="location_text_link_receive">@color/cobalt</color>
+    <color name="location_text_link_receive">#7D90A9</color>
 
     <!--用户信息页面文字-->
     <color name="user_info_name_text">@color/ink</color>

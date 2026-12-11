@@ -13,7 +13,7 @@
         android:fillViewport="true">
 
         <!-- match_parent 宽度：Markdown 表格按 TextView 宽度绘制，需要确定的宽度 -->
-        <TextView
+        <cn.wildfire.chat.kit.widget.LinkUnderlineTextView
             android:id="@+id/contentTextView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
