@@ -96,7 +96,9 @@ public class LinkUnderlineTextView extends AppCompatTextView {
             int firstLine = layout.getLineForOffset(start);
             int lastLine = layout.getLineForOffset(end - 1);
             for (int line = firstLine; line <= lastLine; line++) {
-                float left = line == firstLine ? layout.getPrimaryHorizontal(start) : layout.getLineLeft(line);
+                // 续行不能用 getLineLeft：左对齐时它恒返回 0，不含列表项、引用块等 LeadingMarginSpan 的缩进
+                int lineStartOffset = line == firstLine ? start : layout.getLineStart(line);
+                float left = layout.getPrimaryHorizontal(lineStartOffset);
                 float right;
                 if (line == lastLine && end < layout.getLineEnd(line)) {
                     right = layout.getPrimaryHorizontal(end);
