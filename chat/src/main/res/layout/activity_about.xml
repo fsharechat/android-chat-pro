@@ -1,90 +1,56 @@
-<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/gray5"
-    android:orientation="vertical">
-
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/paper" android:orientation="vertical">
     <include layout="@layout/toolbar" />
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent" android:layout_height="match_parent">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:padding="16dp" android:orientation="vertical" android:gravity="center_horizontal">
+            <ImageView android:layout_width="76dp" android:layout_height="76dp"
+                android:layout_marginTop="16dp" android:src="@mipmap/ic_launcher"
+                android:importantForAccessibility="no" />
+            <TextView style="@style/AboutText" android:gravity="center"
+                android:layout_marginTop="12dp" android:textSize="20sp"
+                android:fontFamily="sans-serif-medium" android:text="@string/app_name_in_about" />
+            <TextView style="@style/AboutText" android:id="@+id/about_version"
+                android:gravity="center" android:minHeight="48dp" android:textColor="@color/mist" />
+            <LinearLayout style="@style/AboutCard">
+                <LinearLayout android:id="@+id/about_summary"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:padding="16dp"
+                    android:visibility="gone">
+                    <TextView style="@style/AboutText" android:id="@+id/about_latest"
+                        android:fontFamily="sans-serif-medium" android:textSize="17sp" />
+                </LinearLayout>
+                <TextView style="@style/AboutRow"
+                    android:id="@+id/about_history"
+                    android:text="@string/about_history_open"
+                    android:drawableStart="@drawable/ic_about_history" />
+            </LinearLayout>
 
-    <RelativeLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="150dp">
+            <LinearLayout style="@style/AboutCard">
+                <TextView style="@style/AboutRow"
+                    android:id="@+id/about_website"
+                    android:text="@string/about_web"
+                    android:drawableStart="@drawable/ic_about_web" />
+                <TextView style="@style/AboutRow"
+                    android:id="@+id/about_intro"
+                    android:text="@string/function_introduction"
+                    android:drawableStart="@drawable/ic_about_book" />
+            </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_centerInParent="true"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
-
-            <ImageView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:src="@mipmap/ic_launcher" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="@string/app_name_in_about"
-                android:textColor="@color/gray2"
-                android:textSize="18sp" />
-
-            <TextView
-                android:id="@+id/infoTextView"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
+            <LinearLayout style="@style/AboutCard">
+                <TextView style="@style/AboutRow"
+                    android:id="@+id/about_servers"
+                    android:text="@string/about_servers" />
+                <LinearLayout android:id="@+id/about_details"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+            <TextView style="@style/AboutText" android:id="@+id/about_build"
+                android:layout_marginTop="24dp" android:gravity="center" android:textColor="@color/mist" />
+            <TextView style="@style/AboutText" android:text="@string/about_footer"
+                android:gravity="center" android:textColor="@color/mist" />
         </LinearLayout>
-    </RelativeLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/white"
-        android:orientation="vertical">
-
-        <com.lqr.optionitemview.OptionItemView
-            android:id="@+id/introOptionItemView"
-            style="@style/OptionItem"
-            android:background="@drawable/selector_option_item"
-            app:left_text="@string/function_introduction"
-            app:left_text_color="@color/black0"
-            app:left_text_margin_left="@dimen/option_item_margin_left"
-            app:left_text_size="16sp" />
-
-        <View
-            style="@style/Line"
-            android:layout_marginLeft="15dp"
-            android:layout_marginRight="15dp" />
-
-
-        <com.lqr.optionitemview.OptionItemView
-            android:id="@+id/agreementOptionItemView"
-            style="@style/OptionItem"
-            android:background="@drawable/selector_option_item"
-            app:left_text="用户协议"
-            app:left_text_color="@color/black0"
-            app:left_text_margin_left="@dimen/option_item_margin_left"
-            app:left_text_size="16sp" />
-
-        <View
-            style="@style/Line"
-            android:layout_marginLeft="15dp"
-            android:layout_marginRight="15dp" />
-
-
-        <com.lqr.optionitemview.OptionItemView
-            android:id="@+id/privacyOptionItemView"
-            style="@style/OptionItem"
-            android:background="@drawable/selector_option_item"
-            app:left_text="隐私政策"
-            app:left_text_color="@color/black0"
-            app:left_text_margin_left="@dimen/option_item_margin_left"
-            app:left_text_size="16sp" />
-
-
-    </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 </LinearLayout>

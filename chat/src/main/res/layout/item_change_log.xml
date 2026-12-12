@@ -1,0 +1,21 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal">
+    <FrameLayout android:layout_width="24dp" android:layout_height="match_parent">
+        <View android:id="@+id/timeline_line" android:layout_width="2dp"
+            android:layout_height="match_parent" android:layout_gravity="center_horizontal"
+            android:background="@color/fog" />
+        <View android:layout_width="10dp" android:layout_height="10dp"
+            android:layout_gravity="center_horizontal" android:layout_marginTop="23dp"
+            android:background="@drawable/about_dot" />
+    </FrameLayout>
+    <LinearLayout style="@style/AboutCard" android:layout_marginTop="0dp"
+        android:layout_marginStart="8dp" android:layout_marginBottom="16dp" android:padding="16dp">
+        <TextView style="@style/AboutText" android:id="@+id/log_version"
+            android:textSize="18sp" android:fontFamily="sans-serif-medium" />
+        <TextView style="@style/AboutText" android:id="@+id/log_date"
+            android:textColor="@color/mist" android:textSize="13sp" />
+        <LinearLayout android:id="@+id/log_changes" android:orientation="vertical"
+            android:layout_width="match_parent" android:layout_height="wrap_content" />
+    </LinearLayout>
+</LinearLayout>

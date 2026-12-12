@@ -1,0 +1,49 @@
+def checkLog = {
+    def entries = new groovy.json.JsonSlurper().parse(file('src/main/assets/changelog.json'), 'UTF-8')
+    if (!(entries instanceof List)) throw new GradleException('根节点必须是数组')
+    def codes = [] as Set
+    def names = [] as Set
+    entries.eachWithIndex { entry, index ->
+        if (!(entry instanceof Map) || !(entry.versionCode instanceof Integer) ||
+                !(entry.versionName instanceof String) || !entry.versionName.trim()) {
+            throw new GradleException("第 ${index + 1} 条版本信息无效")
+        }
+        if (!codes.add(entry.versionCode) || !names.add(entry.versionName)) {
+            throw new GradleException("重复版本 ${entry.versionName} (${entry.versionCode})")
+        }
+        java.time.LocalDate.parse(entry.date)
+        if (!(entry.changes instanceof List) || !entry.changes || entry.changes.any {
+            !(it instanceof Map) || !(it.type in ['add', 'fix', 'improve']) ||
+                    !(it.content instanceof String) || !it.content.trim()
+        }) throw new GradleException("${entry.versionName} 的更新内容无效")
+    }
+    def config = android.defaultConfig
+    def current = entries.find { it.versionCode == config.versionCode }
+    if (current?.versionName != config.versionName) {
+        throw new GradleException("缺失或不匹配的当前版本 ${config.versionName} (${config.versionCode})")
+    }
+}
+
+task validateChangelog {
+    group = 'verification'
+    doLast {
+        try {
+            checkLog()
+        } catch (Exception e) {
+            throw new GradleException("版本日志校验失败：${e.message}", e)
+        }
+    }
+}
+
+task warnChangelog {
+    doLast {
+        try {
+            checkLog()
+        } catch (Exception e) {
+            logger.warn("版本日志校验失败：${e.message}")
+        }
+    }
+}
+
+tasks.matching { it.name == 'preReleaseBuild' }.all { dependsOn validateChangelog }
+tasks.matching { it.name == 'preDebugBuild' }.all { dependsOn warnChangelog }

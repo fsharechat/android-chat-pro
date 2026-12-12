@@ -1,0 +1,48 @@
+<resources>
+    <string name="about_title">关于飞享</string>
+    <string name="about_history">版本更新日志</string>
+    <string name="about_history_open">查看全部更新日志</string>
+    <string name="about_latest">本次更新</string>
+    <string name="about_current">当前版本</string>
+    <string name="about_empty">暂无更新记录</string>
+    <string name="about_web">官方网站</string>
+    <string name="about_servers">连接信息</string>
+    <string name="about_turn">音视频服务</string>
+    <string name="about_package">应用包名</string>
+    <string name="about_im_summary">IM 服务 · %1$s</string>
+    <string name="about_im">IM 服务</string>
+    <string name="about_pinned">%1$s（已固定）</string>
+    <string name="about_api">应用服务</string>
+    <string name="about_node">TURN 节点 %d</string>
+    <string name="about_build">Build %d</string>
+    <string name="about_footer">© 2026 FshareChat</string>
+    <string name="about_copy">已复制%1$s</string>
+    <string name="about_address">服务器地址</string>
+    <string name="about_version">版本信息</string>
+    <string name="about_add">新增</string>
+    <string name="about_fix">修复</string>
+    <string name="about_improve">优化</string>
+    <style name="AboutCard">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/bg_about_card</item>
+    </style>
+    <style name="AboutText">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:lineSpacingExtra">3dp</item>
+    </style>
+    <style name="AboutRow" parent="AboutText">
+        <item name="android:minHeight">56dp</item>
+        <item name="android:padding">16dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:drawablePadding">12dp</item>
+        <item name="android:drawableEnd">@drawable/ic_about_next</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+    </style>
+</resources>

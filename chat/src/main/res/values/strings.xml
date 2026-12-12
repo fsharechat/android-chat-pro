@@ -77,6 +77,9 @@
     <!--设置-->
     <string name="new_message_remind">新消息提醒</string>
     <string name="exit">退出</string>
+    <string name="logout_title">退出登录</string>
+    <string name="logout_message">确定要退出当前账号吗？</string>
+    <string name="logout_confirm">确认退出</string>
 
     <!--关于-->
     <string name="app_name_in_about">飞享即时通讯</string>

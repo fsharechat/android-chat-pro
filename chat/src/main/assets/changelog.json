@@ -1,0 +1,143 @@
+[
+  {
+    "versionName": "2.0.28",
+    "versionCode": 20028,
+    "date": "2026-12-12",
+    "changes": [
+      {
+        "type": "improve",
+        "content": "退出登录前增加确认提示，避免误触退出。"
+      },
+      {
+        "type": "add",
+        "content": "在关于飞享中查看本次更新和历史版本日志。"
+      },
+      {
+        "type": "improve",
+        "content": "重新整理网站和文档入口，连接信息展示全部 IM 节点，支持单独复制服务地址。"
+      }
+    ]
+  },
+  {
+    "versionName": "2.0.27",
+    "versionCode": 20027,
+    "date": "2026-12-12",
+    "changes": [
+      {
+        "type": "fix",
+        "content": "修复列表中链接换行后，下划线与文字缩进不一致的问题。"
+      }
+    ]
+  },
+  {
+    "versionName": "2.0.26",
+    "versionCode": 20026,
+    "date": "2026-12-11",
+    "changes": [
+      {
+        "type": "improve",
+        "content": "深色模式下，消息链接使用半透明下划线，与 iOS 显示效果一致。"
+      }
+    ]
+  },
+  {
+    "versionName": "2.0.25",
+    "versionCode": 20025,
+    "date": "2026-12-05",
+    "changes": [
+      {
+        "type": "fix",
+        "content": "修复移动网络重新连接后可能无法发送消息的问题。"
+      }
+    ]
+  },
+  {
+    "versionName": "2.0.24",
+    "versionCode": 20024,
+    "date": "2026-11-14",
+    "changes": [
+      {
+        "type": "fix",
+        "content": "修复从手动主题切回跟随系统后，界面未同步更新的问题。"
+      },
+      {
+        "type": "fix",
+        "content": "修复扩展面板中语音消息图标颜色与主题不一致的问题。"
+      }
+    ]
+  },
+  {
+    "versionName": "2.0.23",
+    "versionCode": 20023,
+    "date": "2026-11-14",
+    "changes": [
+      {
+        "type": "improve",
+        "content": "优化消息输入面板的玻璃效果，统一按钮尺寸。"
+      }
+    ]
+  },
+  {
+    "versionName": "2.0.22",
+    "versionCode": 20022,
+    "date": "2026-11-08",
+    "changes": [
+      {
+        "type": "improve",
+        "content": "统一底栏滑动时的玻璃效果。"
+      },
+      {
+        "type": "fix",
+        "content": "修复切换标签后底栏显示上一页背景的问题。"
+      }
+    ]
+  },
+  {
+    "versionName": "2.0.21",
+    "versionCode": 20021,
+    "date": "2026-11-08",
+    "changes": [
+      {
+        "type": "add",
+        "content": "底部导航栏支持滑动切换，加入玻璃效果。"
+      },
+      {
+        "type": "fix",
+        "content": "修复列表滑到边缘回弹时出现的跳动。"
+      }
+    ]
+  },
+  {
+    "versionName": "2.0.20",
+    "versionCode": 20020,
+    "date": "2026-10-27",
+    "changes": [
+      {
+        "type": "fix",
+        "content": "重新上线后自动补齐缺失的会话消息，并在本地保存拉取的历史消息。"
+      }
+    ]
+  },
+  {
+    "versionName": "2.0.19",
+    "versionCode": 20019,
+    "date": "2026-10-25",
+    "changes": [
+      {
+        "type": "improve",
+        "content": "语音转文字时，下载进度和错误提示图标与语音条对齐。"
+      }
+    ]
+  },
+  {
+    "versionName": "2.0.18",
+    "versionCode": 20018,
+    "date": "2026-10-15",
+    "changes": [
+      {
+        "type": "add",
+        "content": "长文本消息打开全文后，可自由选择并复制部分文字。"
+      }
+    ]
+  }
+]

@@ -121,7 +121,11 @@
             android:screenOrientation="portrait" />
         <activity
             android:name="cn.wildfire.chat.kit.setting.AboutActivity"
-            android:label="关于"
+            android:label="@string/about_title"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name="cn.wildfire.chat.kit.setting.changelog.ChangeLogActivity"
+            android:label="@string/about_history"
             android:screenOrientation="portrait" />
         <activity
             android:name="cn.wildfire.chat.kit.setting.ThemeSettingActivity"

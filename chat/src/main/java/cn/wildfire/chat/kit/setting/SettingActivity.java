@@ -13,6 +13,7 @@ import cn.wildfire.chat.kit.WfcBaseActivity;
 import cn.wildfire.chat.kit.conversation.transcript.TranscriptEngine;
 import cn.wildfire.chat.kit.conversation.transcript.TranscriptManager;
 import cn.wildfire.chat.app.main.SplashActivity;
+import cn.wildfire.chat.kit.widget.dialog.FshareDialog;
 import cn.wildfirechat.chat.R;
 
 public class SettingActivity extends WfcBaseActivity {
@@ -35,6 +36,17 @@ public class SettingActivity extends WfcBaseActivity {
 
     @OnClick(R.id.exitOptionItemView)
     void exit() {
+        FshareDialog confirmation = new FshareDialog.Builder(this)
+                .title(getString(R.string.logout_title))
+                .content(getString(R.string.logout_message))
+                .secondary(getString(android.R.string.cancel), null)
+                .primary(getString(R.string.logout_confirm), dialog -> logout())
+                .cancelable(true)
+                .show();
+        confirmation.findViewById(R.id.primaryButton).setBackgroundResource(R.drawable.bg_logout);
+    }
+
+    private void logout() {
         ChatManagerHolder.gChatManager.disconnect(true);
         SharedPreferences sp = getSharedPreferences("config", Context.MODE_PRIVATE);
         sp.edit().clear().apply();

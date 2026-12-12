@@ -90,26 +90,17 @@
             app:left_text_size="16sp" />
     </LinearLayout>
 
-    <LinearLayout
+    <Button
+        android:id="@+id/exitOptionItemView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/option_item_margin_top"
-        android:background="@color/white"
-        android:orientation="vertical">
-
-        <View
-            style="@style/Line"
-            android:layout_marginLeft="15dp"
-            android:layout_marginRight="15dp" />
-
-        <com.lqr.optionitemview.OptionItemView
-            android:id="@+id/exitOptionItemView"
-            style="@style/OptionItem"
-            android:background="@drawable/selector_option_item"
-            app:left_text="@string/exit"
-            app:left_text_color="@color/black0"
-            app:left_text_margin_left="@dimen/option_item_margin_left"
-            app:left_text_size="16sp" />
-    </LinearLayout>
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="24dp"
+        android:minHeight="48dp"
+        android:background="@drawable/bg_logout"
+        android:text="@string/exit"
+        android:textColor="@color/text_color_white"
+        android:textSize="16sp" />
 
 </LinearLayout>
