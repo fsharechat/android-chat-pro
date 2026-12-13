@@ -1,95 +1,156 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+  验证码登录（Ember Ribbon）：暖黑舞台 + 顶部熔岩丝带，固定深色，不随主题切换（与 iOS 登录页一致）。
+  控件 id 与原布局一致：phoneNumberEditText / authCodeEditText / requestAuthCodeButton / loginButton。
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:background="@color/ember_night_canvas">
 
-    <include layout="@layout/toolbar" />
+    <cn.wildfire.chat.kit.ember.RibbonFieldView
+        android:id="@+id/ribbonFieldView"
+        android:layout_width="match_parent"
+        android:layout_height="380dp" />
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_horizontal"
-        android:orientation="vertical"
-        android:paddingLeft="20dp"
-        android:paddingRight="20dp">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-        <TextView
+        <!-- WfcBaseActivity 需要 toolbar；登录页不显示顶栏 -->
+        <include
+            layout="@layout/toolbar"
+            android:visibility="gone" />
+
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="80dp"
-            android:text="验证码登录"
-            android:textColor="@color/black"
-            android:textSize="25sp" />
-
-        <EditText
-            android:id="@+id/phoneNumberEditText"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginTop="20dp"
-            android:background="@null"
-            android:drawableBottom="@drawable/selector_edit_focus"
-            android:focusable="true"
-            android:focusableInTouchMode="true"
+            android:layout_marginLeft="24dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_ember_glass_pill"
             android:gravity="center_vertical"
-            android:hint="请输入手机号或者邮箱"
-            android:inputType="text"
-            android:maxLines="1"
-            android:textColor="@color/black"
-            android:textColorHint="@color/gray1"
-            android:textSize="15sp" />
+            android:orientation="horizontal"
+            android:paddingLeft="10dp"
+            android:paddingTop="7dp"
+            android:paddingRight="10dp"
+            android:paddingBottom="7dp">
+
+            <View
+                android:layout_width="6dp"
+                android:layout_height="6dp"
+                android:background="@drawable/bg_ember_gold_dot" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="6dp"
+                android:letterSpacing="0.12"
+                android:text="飞享IM · 即时通讯"
+                android:textColor="@color/ember_night_text"
+                android:textSize="@dimen/ember_text_eyebrow"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginTop="20dp"
-            android:orientation="horizontal">
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingLeft="24dp"
+            android:paddingRight="24dp"
+            android:paddingBottom="72dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-black"
+                android:letterSpacing="-0.02"
+                android:text="欢迎回来"
+                android:textColor="@color/ember_night_text"
+                android:textSize="38sp" />
 
             <EditText
-                android:id="@+id/authCodeEditText"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@null"
+                android:id="@+id/phoneNumberEditText"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_ember_field_night"
                 android:focusable="true"
                 android:focusableInTouchMode="true"
                 android:gravity="center_vertical"
-                android:hint="请输入验证码"
-                android:inputType="number"
+                android:hint="手机号/邮箱"
+                android:inputType="text"
                 android:maxLines="1"
-                android:textColor="@color/black"
-                android:textColorHint="@color/gray1"
-                android:textSize="15sp" />
+                android:paddingLeft="18dp"
+                android:paddingRight="18dp"
+                android:textColor="@color/ember_night_text"
+                android:textColorHint="@color/ember_night_secondary"
+                android:textCursorDrawable="@null"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/authCodeEditText"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_ember_field_night"
+                    android:focusable="true"
+                    android:focusableInTouchMode="true"
+                    android:gravity="center_vertical"
+                    android:hint="验证码"
+                    android:inputType="number"
+                    android:maxLines="1"
+                    android:paddingLeft="18dp"
+                    android:paddingRight="18dp"
+                    android:textColor="@color/ember_night_text"
+                    android:textColorHint="@color/ember_night_secondary"
+                    android:textCursorDrawable="@null"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/requestAuthCodeButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_marginLeft="8dp"
+                    android:background="@drawable/bg_ember_field_night"
+                    android:enabled="false"
+                    android:gravity="center"
+                    android:minWidth="0dp"
+                    android:paddingLeft="18dp"
+                    android:paddingRight="18dp"
+                    android:stateListAnimator="@null"
+                    android:text="发送验证码"
+                    android:textColor="@color/selector_ember_code_text"
+                    android:textSize="13.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <Button
-                android:id="@+id/requestAuthCodeButton"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:background="@null"
+                android:id="@+id/loginButton"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/bg_ember_amber"
+                android:elevation="6dp"
                 android:enabled="false"
-                android:gravity="center_vertical"
-                android:text="发送验证码"
-                android:textColor="@color/selector_send_code_text"
-                android:textSize="15sp" />
+                android:stateListAnimator="@null"
+                android:text="登录"
+                android:textColor="@color/ember_on_amber"
+                android:textSize="@dimen/ember_text_button"
+                android:textStyle="bold" />
         </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1px"
-            android:background="@color/line" />
-
-        <Button
-            android:id="@+id/loginButton"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="40dp"
-            android:background="@drawable/selector_sms_login_button"
-            android:enabled="false"
-            android:text="登录"
-            android:textColor="@color/selector_sms_login_button_text"
-            android:textSize="20sp" />
-
     </LinearLayout>
-
-</LinearLayout>
+</FrameLayout>

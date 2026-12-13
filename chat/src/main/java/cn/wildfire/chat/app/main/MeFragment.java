@@ -72,8 +72,25 @@ public class MeFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.main_fragment_me, container, false);
         ButterKnife.bind(this, view);
+        setupHeroCard(view);
         init();
         return view;
+    }
+
+    /** Ember 英雄卡：34dp 圆角裁切（丝带与点击涟漪都限制在圆角内）。 */
+    private void setupHeroCard(View view) {
+        final float radius = 34 * getResources().getDisplayMetrics().density;
+        View card = view.findViewById(R.id.meHeroCard);
+        card.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(View v, android.graphics.Outline outline) {
+                outline.setRoundRect(0, 0, v.getWidth(), v.getHeight(), radius);
+            }
+        });
+        card.setClipToOutline(true);
+        cn.wildfire.chat.kit.ember.RibbonFieldView ribbon = view.findViewById(R.id.meRibbonFieldView);
+        ribbon.setSeed(0.7f);
+        ribbon.setCornerRadius(radius);
     }
 
     private void updateUserInfo(UserInfo userInfo) {

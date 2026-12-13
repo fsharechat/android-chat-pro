@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="composer_material">#B8DFE6F1</color>
-    <color name="composer_fallback">#EDF0F5</color>
-    <color name="composer_border">#B8C4D8</color>
+    <color name="composer_material">#B8F3E5DA</color>
+    <color name="composer_fallback">#F3E5DA</color>
+    <color name="composer_border">#1A2A1714</color>
     <color name="composer_icon">@color/ink</color>
-    <color name="composer_hint">#788399</color>
-    <color name="composer_panel">@color/paper</color>
-    <color name="composer_send">@color/cobalt</color>
+    <color name="composer_hint">@color/ember_secondary</color>
+    <color name="composer_panel">@color/ember_canvas</color>
+    <color name="composer_send">@color/ember_gold</color>
     <string name="composer_hint">发消息…</string>
     <string name="composer_more">更多功能</string>
     <string name="composer_close_more">收起更多</string>

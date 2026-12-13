@@ -74,6 +74,20 @@ public class SMSLoginActivity extends WfcBaseActivity {
         return false;
     }
 
+    @Override
+    protected void afterViews() {
+        super.afterViews();
+        // 登录页固定深色舞台（Ember Ribbon）：状态栏区域也铺深色，状态栏图标用浅色。
+        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(
+                androidx.core.content.ContextCompat.getColor(this, R.color.ember_night_canvas)));
+        android.view.View decor = getWindow().getDecorView();
+        int flags = decor.getSystemUiVisibility();
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+            flags &= ~android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        }
+        decor.setSystemUiVisibility(flags);
+    }
+
     @OnClick(R.id.loginButton)
     void login() {
         String phoneNumber = phoneNumberEditText.getText().toString().trim();

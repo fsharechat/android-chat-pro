@@ -96,7 +96,7 @@ public abstract class ConversationViewHolder extends RecyclerView.ViewHolder {
         silentImageView.setVisibility(conversationInfo.isSilent ? View.VISIBLE : View.GONE);
         statusImageView.setVisibility(View.GONE);
 
-        itemView.setBackgroundResource(conversationInfo.isTop ? R.drawable.selector_stick_top_item : R.drawable.selector_common_item);
+        itemView.setBackgroundResource(conversationInfo.isTop ? R.drawable.selector_ember_row_top : R.drawable.selector_ember_row);
         if (conversationInfo.unreadCount.unread > 0) {
             unreadCountTextView.setVisibility(View.VISIBLE);
             unreadCountTextView.setText(conversationInfo.unreadCount.unread + "");

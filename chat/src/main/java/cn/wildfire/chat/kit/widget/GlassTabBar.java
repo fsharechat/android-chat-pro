@@ -85,12 +85,13 @@ public class GlassTabBar extends ViewGroup implements GlassBackdropRenderer.Targ
             labelParams.topMargin = (int) dp(35);
             item.addView(labels[i], labelParams);
             badges[i] = new TextView(context);
-            badges[i].setTextColor(0xffffffff);
+            badges[i].setTextColor(color(R.color.ember_on_amber));
             badges[i].setTextSize(10);
             badges[i].setGravity(android.view.Gravity.CENTER);
             badges[i].setPadding((int) dp(4), 0, (int) dp(4), 0);
             GradientDrawable badge = new GradientDrawable();
-            badge.setColor(color(R.color.coral));
+            // Ember：未读角标用橙色（提醒 / 能量），暖黑数字。
+            badge.setColor(color(R.color.ember_orange));
             badge.setCornerRadius(dp(8));
             badges[i].setBackground(badge);
             badges[i].setVisibility(GONE);

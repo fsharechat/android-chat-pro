@@ -55,7 +55,8 @@ public class TextSelectionOverlay extends FrameLayout {
         void onDismiss();
     }
 
-    private static final int HANDLE_COLOR = 0xFF07C160;
+    /** 选字手柄：Ember 橙。 */
+    private static final int HANDLE_COLOR = 0xFFFF7A1A;
     private static final int MENU_MAX_WIDTH_DP = 240;
     private static final int SCREEN_MARGIN_DP = 12;
     private static final int MENU_GAP_DP = 4;

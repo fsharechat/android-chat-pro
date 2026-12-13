@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 「Ember Ribbon」深色 Token（设计稿原值），见 DESIGN.md。尺寸类 Token 只在 values/ 定义。 -->
+<resources>
+    <color name="ember_canvas">#0C0807</color>
+    <color name="ember_surface">#1B1311</color>
+    <color name="ember_surface_hi">#2A1C18</color>
+    <color name="ember_hairline">#14FFFFFF</color>
+    <color name="ember_glass">#1FFFFFFF</color>
+    <color name="ember_glass_stroke">#24FFFFFF</color>
+    <color name="ember_strand_track">#1CFFFFFF</color>
+
+    <color name="ember_text">#FFF3EA</color>
+    <color name="ember_secondary">#B39A8E</color>
+
+    <color name="ember_gold">#FFC56B</color>
+    <color name="ember_gold_pressed">#E6AE58</color>
+    <color name="ember_orange">#FF7A1A</color>
+    <color name="ember_coral">#FF4D5E</color>
+    <color name="ember_magenta">#E0348F</color>
+    <color name="ember_violet">#7A3BFF</color>
+
+    <!-- 发送气泡：暗金（金色约 22% 叠在 surface 上）+ 奶油白字，与接收气泡 surface 拉开明度 -->
+    <color name="ember_send_bubble">#4D3A25</color>
+    <color name="ember_send_text">#FFF3EA</color>
+    <color name="ember_send_link">#FF7A1A</color>
+
+    <!-- 顶部暖光：橙 22% → 品红 8%（设计稿原值） -->
+    <color name="ember_glow_start">#38FF7A1A</color>
+    <color name="ember_glow_mid">#14E0348F</color>
+    <!-- 珊瑚 14% 淡底：退出登录等次要危险按钮 -->
+    <color name="ember_coral_wash">#24FF4D5E</color>
+</resources>

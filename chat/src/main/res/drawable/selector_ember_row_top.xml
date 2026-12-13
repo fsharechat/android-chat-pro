@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ember 置顶行：整行抬高一层（surfaceHi），按下再加深 -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/ember_surface">
+    <item android:drawable="@color/ember_surface_hi" />
+</ripple>

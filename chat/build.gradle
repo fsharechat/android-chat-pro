@@ -16,8 +16,8 @@ android {
         applicationId "cn.comsince.fschat"
         minSdkVersion 21
         targetSdkVersion 29 //当targetversion大于23时，需要使用fileprovider
-        versionCode 20028
-        versionName "2.0.28"
+        versionCode 20029
+        versionName "2.0.29"
         multiDexEnabled true
         javaCompileOptions {
             annotationProcessorOptions {

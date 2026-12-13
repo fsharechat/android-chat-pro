@@ -68,8 +68,8 @@ public class TextMessageContentViewHolder extends NormalMessageContentViewHolder
     // AI 流式回复保持展开（结束后可「收起」），按消息记住，滚出屏幕、切换会话后回来仍保持展开
     private static final Set<Long> expandedMessageIds = new HashSet<>();
 
-    // 选字高亮：接收气泡上用微信绿；发送气泡是主题色底，用正文色的半透明层才看得出来
-    private static final int SELECTION_COLOR_RECEIVE = 0x5907C160;
+    // 选字高亮：接收气泡上用 Ember 橙；发送气泡用正文色的半透明层才看得出来
+    private static final int SELECTION_COLOR_RECEIVE = 0x59FF7A1A; // Ember 橙 35%
     private static final int SELECTION_ALPHA_SEND = 0x4D;
 
     private ValueAnimator blinkAnimator;

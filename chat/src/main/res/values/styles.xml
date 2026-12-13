@@ -8,8 +8,8 @@
         <item name="colorBackgroundFloating">@color/surface</item>
         <item name="android:windowBackground">@color/paper</item>
         <item name="android:colorBackground">@color/paper</item>
-        <item name="android:statusBarColor">@color/surface</item>
-        <item name="android:navigationBarColor">@color/surface</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/paper</item>
         <item name="android:textColorPrimary">@color/ink</item>
         <item name="android:textColorSecondary">@color/mist</item>
     </style>
@@ -26,7 +26,7 @@
 
     <!-- 主页面大标题（参考图 Messages 的重量感） -->
     <style name="ToolbarTitle.Main" parent="TextAppearance.AppCompat.Title">
-        <item name="android:textSize">24sp</item>
+        <item name="android:textSize">@dimen/ember_text_title</item>
         <item name="android:fontFamily">sans-serif-black</item>
         <item name="android:textColor">@color/ink</item>
     </style>
@@ -34,7 +34,8 @@
     <!-- 二级页 Toolbar 标题 -->
     <style name="ToolbarTitle" parent="TextAppearance.AppCompat.Title">
         <item name="android:textSize">18sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/ink</item>
     </style>
 

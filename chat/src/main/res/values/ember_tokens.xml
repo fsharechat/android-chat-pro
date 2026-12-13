@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  「Ember Ribbon」设计系统原始 Token（浅色 Day 变体），来源：仓库根目录 DESIGN.md。
+  与 iOS 端 App/EmberTokens.swift 一一对应。
+  业务颜色（colors.xml 里的 ink / paper / cobalt …）全部映射到这里，界面不直接写色值。
+  规则：金色 = 选中 / 进行中 / 在线；橙色 = 提醒、未读、能量；珊瑚色 = 失败、危险操作。
+  不用红、绿、蓝表达状态；装饰线一律用丝带。
+-->
+<resources>
+    <!-- 背景与表面 -->
+    <color name="ember_canvas">#FBF4EE</color>
+    <color name="ember_surface">#FFFFFF</color>
+    <color name="ember_surface_hi">#F3E5DA</color>
+    <color name="ember_hairline">#142A1714</color>
+    <color name="ember_glass">#0F2A1714</color>
+    <color name="ember_glass_stroke">#1A2A1714</color>
+    <color name="ember_strand_track">#1A2A1714</color>
+
+    <!-- 文字 -->
+    <color name="ember_text">#2A1714</color>
+    <color name="ember_secondary">#8C6F63</color>
+
+    <!-- 光谱（浅色下金、橙压深一档保证可读） -->
+    <color name="ember_gold">#C77A0A</color>
+    <color name="ember_gold_pressed">#A9670A</color>
+    <color name="ember_orange">#EE6408</color>
+    <color name="ember_coral">#E5384A</color>
+    <color name="ember_magenta">#C92A7D</color>
+    <color name="ember_violet">#6B2FE8</color>
+
+    <!-- 丝带本身是发光体，日夜都用深色原值 -->
+    <color name="ember_ribbon_gold">#FFC56B</color>
+    <color name="ember_ribbon_orange">#FF7A1A</color>
+    <color name="ember_ribbon_coral">#FF4D5E</color>
+    <color name="ember_ribbon_magenta">#E0348F</color>
+    <color name="ember_ribbon_violet">#7A3BFF</color>
+    <color name="ember_night_canvas">#0C0807</color>
+    <color name="ember_night_text">#FFF3EA</color>
+    <color name="ember_night_surface">#1B1311</color>
+    <color name="ember_night_secondary">#B39A8E</color>
+    <color name="ember_night_glass">#1FFFFFFF</color>
+    <color name="ember_night_glass_stroke">#24FFFFFF</color>
+    <!-- 丝带上的正文降到 74% -->
+    <color name="ember_text_on_ribbon">#BDFFF3EA</color>
+
+    <!-- 金色 / 琥珀填充上的文字（暖黑，日夜相同） -->
+    <color name="ember_on_amber">#0C0807</color>
+
+    <!-- 发送气泡：浅色为浅金底 + 暖黑字 -->
+    <color name="ember_send_bubble">#FFD596</color>
+    <color name="ember_send_text">#0C0807</color>
+    <color name="ember_send_link">#7A2E00</color>
+
+    <!-- 顶部暖光（浅色下比深色浓一档，奶油底上才看得出） -->
+    <color name="ember_glow_start">#4DFF7A1A</color>
+    <color name="ember_glow_mid">#1FE0348F</color>
+
+    <!-- 圆角 -->
+    <dimen name="ember_radius_art_row">14dp</dimen>
+    <dimen name="ember_radius_tile">18dp</dimen>
+    <dimen name="ember_radius_stat_tile">22dp</dimen>
+    <dimen name="ember_radius_card">30dp</dimen>
+    <dimen name="ember_radius_hero">34dp</dimen>
+
+    <!-- 间距 / 尺寸 -->
+    <dimen name="ember_margin">16dp</dimen>
+    <dimen name="ember_hero_padding">18dp</dimen>
+    <dimen name="ember_row_gap">12dp</dimen>
+    <dimen name="ember_section_top">24dp</dimen>
+    <dimen name="ember_button_height">46dp</dimen>
+    <dimen name="ember_strand_height">12dp</dimen>
+    <dimen name="ember_row_art">54dp</dimen>
+
+    <!-- 字号（Android 无 SF Pro Rounded，用系统无衬线的粗字重表达同样的层级） -->
+    <dimen name="ember_text_title">26sp</dimen>
+    <dimen name="ember_text_section">21sp</dimen>
+    <dimen name="ember_text_button">16sp</dimen>
+    <dimen name="ember_text_row_title">15.5sp</dimen>
+    <dimen name="ember_text_meta">12.5sp</dimen>
+    <dimen name="ember_text_eyebrow">11sp</dimen>
+    <!-- 珊瑚 14% 淡底：退出登录等次要危险按钮 -->
+    <color name="ember_coral_wash">#24E5384A</color>
+</resources>

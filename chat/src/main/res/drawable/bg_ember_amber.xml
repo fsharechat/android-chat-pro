@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 琥珀主按钮：gold → orange 对角渐变胶囊（全应用唯一允许的渐变填充），按下变暗，禁用半透明 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+            <gradient android:angle="315" android:startColor="#73FFC56B" android:endColor="#73FF7A1A" />
+            <corners android:radius="26dp" />
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <gradient android:angle="315" android:startColor="#E6AE58" android:endColor="#E06512" />
+            <corners android:radius="26dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="315" android:startColor="@color/ember_ribbon_gold" android:endColor="@color/ember_ribbon_orange" />
+            <corners android:radius="26dp" />
+        </shape>
+    </item>
+</selector>

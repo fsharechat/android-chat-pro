@@ -115,6 +115,7 @@ public class FileMessageContentViewHolder extends MediaMessageContentViewHolder 
         return extension.length() > 4 ? extension.substring(0, 4) : extension;
     }
 
+    // 文件类型色块取自 Ember 光谱（不用纯蓝 / 纯绿），与 iOS 端一致。
     private static int fileTypeColor(String extension) {
         switch (extension) {
             case "PNG":
@@ -124,43 +125,43 @@ public class FileMessageContentViewHolder extends MediaMessageContentViewHolder 
             case "WEBP":
             case "BMP":
             case "HEIC":
-                return Color.parseColor("#E4638E");
+                return Color.parseColor("#E0348F");
             case "PDF":
-                return Color.parseColor("#F0524C");
+                return Color.parseColor("#FF4D5E");
             case "DOC":
             case "DOCX":
-                return Color.parseColor("#3E7BFA");
+                return Color.parseColor("#7A3BFF");
             case "XLS":
             case "XLSX":
             case "CSV":
-                return Color.parseColor("#34A853");
+                return Color.parseColor("#D99A2B");
             case "PPT":
             case "PPTX":
-                return Color.parseColor("#FF8A3C");
+                return Color.parseColor("#FF7A1A");
             case "ZIP":
             case "RAR":
             case "7Z":
             case "TAR":
             case "GZ":
-                return Color.parseColor("#9B59D0");
+                return Color.parseColor("#9A5BD6");
             case "MP3":
             case "WAV":
             case "FLAC":
             case "M4A":
             case "AAC":
             case "OGG":
-                return Color.parseColor("#21B5A0");
+                return Color.parseColor("#5A3BD9");
             case "MP4":
             case "MOV":
             case "AVI":
             case "MKV":
             case "FLV":
             case "WMV":
-                return Color.parseColor("#6A5AE0");
+                return Color.parseColor("#B0349F");
             case "APK":
-                return Color.parseColor("#3DDC84");
+                return Color.parseColor("#B8543A");
             default:
-                return Color.parseColor("#64748B");
+                return Color.parseColor("#6E5A52");
         }
     }
 

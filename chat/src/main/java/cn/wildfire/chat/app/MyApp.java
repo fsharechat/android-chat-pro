@@ -11,6 +11,7 @@ import java.io.File;
 
 import cn.wildfire.chat.app.third.location.viewholder.LocationMessageContentViewHolder;
 import cn.wildfire.chat.kit.WfcUIKit;
+import cn.wildfire.chat.kit.ember.EmberChrome;
 import cn.wildfire.chat.kit.conversation.message.viewholder.MessageViewHolderManager;
 import cn.wildfirechat.proto.AndroidLogger;
 
@@ -31,6 +32,8 @@ public class MyApp extends BaseApp {
         CrashReport.initCrashReport(getApplicationContext(), "93b1784ebf", true);
         // 应用主题设置
         ThemeManager.getInstance(this).applyCurrentTheme();
+        // Ember Ribbon：所有页面顶部暖光（窗口背景 + 透明状态栏）
+        EmberChrome.install(this);
         LoggerFactory.initLogger(new AndroidLogger(this));
         // 只在主进程初始化
         if (getCurProcessName(this).equals("cn.comsince.fschat")) {

@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/selector_common_item"
+    android:background="@drawable/selector_ember_row"
     android:orientation="vertical">
 
     <LinearLayout
@@ -13,15 +13,15 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingLeft="16dp"
-        android:paddingTop="8dp"
+        android:paddingTop="10dp"
         android:paddingRight="16dp"
-        android:paddingBottom="8dp">
+        android:paddingBottom="10dp">
 
         <!--头像：与右侧两行文字区域等高，压低单条会话高度-->
         <de.hdodenhof.circleimageview.CircleImageView
             android:id="@+id/portraitImageView"
-            android:layout_width="46dp"
-            android:layout_height="46dp"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
             android:src="@mipmap/ic_launcher" />
 
         <LinearLayout
@@ -44,11 +44,12 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:ellipsize="end"
-                    android:fontFamily="sans-serif-medium"
+                    android:fontFamily="sans-serif"
                     android:maxLines="1"
                     android:text="wfc"
                     android:textColor="@color/ink"
-                    android:textSize="16sp" />
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/timeTextView"
@@ -99,7 +100,7 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:singleLine="true"
-                    android:textColor="@color/mist"
+                    android:textColor="@color/ink"
                     android:textSize="14sp"
                     tools:text="content" />
 
@@ -109,6 +110,7 @@
                     android:layout_height="14dp"
                     android:layout_marginLeft="6dp"
                     android:src="@mipmap/block_notification"
+                    android:tint="@color/mist"
                     android:visibility="gone"
                     tools:visibility="visible" />
 
@@ -126,16 +128,12 @@
                     android:text="2"
                     android:textColor="@color/badge_text_color"
                     android:textSize="11sp"
+                    android:textStyle="bold"
                     android:visibility="gone"
                     tools:visibility="visible" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 
-    <!--发丝分割线（与文字对齐缩进）-->
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="0.5dp"
-        android:layout_marginLeft="74dp"
-        android:background="@color/fog" />
+    <!--Ember 不用行分割线，靠上下留白区分（DESIGN.md §4）-->
 </LinearLayout>

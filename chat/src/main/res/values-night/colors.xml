@@ -1,43 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- ============ 核心视觉 Token（深色：蓝黑基调，非纯黑反转） ============ -->
-    <color name="ink">#ECEEF4</color>
-    <color name="paper">#0F1218</color>
-    <color name="surface">#171B23</color>
-    <color name="cobalt">#6E8BFF</color>
-    <color name="cobalt_pressed">#5A78F0</color>
-    <color name="mist">#9AA3B5</color>
-    <color name="fog">#232936</color>
-    <color name="leaf">#30D158</color>
-    <color name="coral">#FF6961</color>
+    <!-- ============ 核心视觉 Token（深色）：全部映射到 ember_tokens.xml 的 Ember 色板（暖黑舞台） ============ -->
+    <color name="ink">@color/ember_text</color>
+    <color name="paper">@color/ember_canvas</color>
+    <color name="surface">@color/ember_surface</color>
+    <color name="cobalt">@color/ember_gold</color>
+    <color name="cobalt_pressed">@color/ember_gold_pressed</color>
+    <color name="mist">@color/ember_secondary</color>
+    <color name="fog">@color/ember_surface_hi</color>
+    <color name="leaf">@color/ember_gold</color>
+    <color name="coral">@color/ember_coral</color>
 
-    <color name="colorPrimary">#3D5BD6</color>
+    <color name="colorPrimary">@color/ember_gold</color>
     <color name="colorPrimaryDark">@color/paper</color>
-    <color name="colorAccent">@color/cobalt</color>
+    <color name="colorAccent">@color/ember_gold</color>
 
     <!-- ============ 兼容旧命名 ============ -->
     <color name="white">@color/surface</color>
-    <color name="badge_text_color">#FFFFFF</color>
-    <color name="text_color_white">#FFFFFF</color>
+    <color name="badge_text_color">@color/ember_on_amber</color>
+    <color name="text_color_white">@color/ember_on_amber</color>
     <color name="line">@color/fog</color>
 
     <color name="gray0">@color/ink</color>
     <color name="gray1">@color/mist</color>
-    <color name="gray2">#7A8296</color>
-    <color name="gray3">#C89AA3B5</color>
+    <color name="gray2">#7D675D</color>
+    <color name="gray3">#C8B39A8E</color>
     <color name="gray4">@color/paper</color>
     <color name="gray5">@color/paper</color>
-    <color name="gray7">#6E7787</color>
-    <color name="gray8">#2A3140</color>
+    <color name="gray7">#8C756A</color>
+    <color name="gray8">#2A1C18</color>
     <color name="gray10">@color/fog</color>
-    <color name="gray">#2A3140</color>
+    <color name="gray">#2A1C18</color>
 
-    <color name="red6">#E04846</color>
+    <color name="red6">@color/ember_coral</color>
     <color name="red7">@color/coral</color>
     <color name="red8">@color/coral</color>
 
     <color name="green1">@color/leaf</color>
-    <color name="green2">#2E5540</color>
+    <color name="green2">@color/ember_surface_hi</color>
     <color name="green3">@color/leaf</color>
 
     <color name="blue0">@color/cobalt</color>
@@ -47,7 +47,7 @@
 
     <!--快速索引bar颜色-->
     <color name="side_bar">@color/mist</color>
-    <color name="side_bar_pressed">#B8C0D2</color>
+    <color name="side_bar_pressed">@color/ember_gold</color>
 
     <!--底部导航栏-->
     <color name="bottom_nav_background">@color/surface</color>
@@ -61,30 +61,30 @@
 
     <!--聊天消息文字-->
     <color name="message_text_receive_dark">@color/ink</color>
-    <color name="message_text_send_dark">#FFFFFF</color>
+    <color name="message_text_send_dark">@color/ember_send_text</color>
     <!-- 接收消息链接：参考微信深色（WeUI 深色链接色）的灰蓝，与 iOS 一致；cobalt #6E8BFF 在深色气泡上偏刺眼 -->
-    <color name="message_text_link_receive_dark">#7D90A9</color>
+    <color name="message_text_link_receive_dark">@color/ember_orange</color>
     <!-- 发送气泡（蓝底白字）上的链接：#DCE4FF 单靠颜色与白字分不清，由 LinkUnderlineTextView 画的半透明下划线标出，与 iOS 端一致 -->
-    <color name="message_text_link_send_dark">#DCE4FF</color>
+    <color name="message_text_link_send_dark">@color/ember_send_link</color>
 
     <!--消息气泡-->
-    <color name="message_bubble_receive_bg">@color/fog</color>
-    <color name="message_bubble_send_bg">#3D5BD6</color>
+    <color name="message_bubble_receive_bg">@color/ember_surface</color>
+    <color name="message_bubble_send_bg">@color/ember_send_bubble</color>
 
     <!--未读消息胶囊徽标-->
-    <color name="unread_badge_bg">@color/coral</color>
+    <color name="unread_badge_bg">@color/ember_orange</color>
 
     <!--位置消息文字-->
-    <color name="location_text_send">#FFFFFF</color>
-    <color name="location_text_link_send">#DCE4FF</color>
+    <color name="location_text_send">@color/ember_send_text</color>
+    <color name="location_text_link_send">@color/ember_send_link</color>
     <color name="location_text_receive">@color/ink</color>
-    <color name="location_text_link_receive">#7D90A9</color>
+    <color name="location_text_link_receive">@color/ember_orange</color>
 
     <!--用户信息页面文字-->
     <color name="user_info_name_text">@color/ink</color>
     <color name="user_info_nickname_text">@color/mist</color>
     <color name="user_info_option_text">@color/ink</color>
-    <color name="user_info_button_text">#FFFFFF</color>
+    <color name="user_info_button_text">@color/ember_on_amber</color>
     <color name="user_info_voip_button_text">@color/ink</color>
 
     <!--群聊列表标题头-->
@@ -106,16 +106,16 @@
     <color name="search_category_header_text">@color/mist</color>
 
     <!--搜索栏-->
-    <color name="search_bar_bg">@color/fog</color>
-    <color name="search_bar_bg_transparent">#80171B23</color>
+    <color name="search_bar_bg">@color/ember_surface</color>
+    <color name="search_bar_bg_transparent">#801B1311</color>
     <color name="search_text_color">@color/ink</color>
     <color name="search_hint_color">@color/mist</color>
 
     <!--消息扩展面板（＋号面板）-->
-    <color name="ext_panel_tile_bg">@color/fog</color>
-    <color name="ext_panel_tile_pressed_bg">#2A3140</color>
-    <color name="ext_panel_icon_tint">@color/cobalt</color>
+    <color name="ext_panel_tile_bg">@color/ember_surface</color>
+    <color name="ext_panel_tile_pressed_bg">@color/ember_surface_hi</color>
+    <color name="ext_panel_icon_tint">@color/ember_orange</color>
     <color name="ext_panel_title_text">@color/mist</color>
-    <color name="voice_pill_bg">#34353A</color>
-    <color name="voice_pill_text">#B8B8B8</color>
+    <color name="voice_pill_bg">@color/ember_surface_hi</color>
+    <color name="voice_pill_text">@color/ember_secondary</color>
 </resources>
