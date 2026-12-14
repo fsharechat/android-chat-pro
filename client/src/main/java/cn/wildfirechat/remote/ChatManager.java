@@ -408,6 +408,13 @@ public class ChatManager {
     private void onUserInfoUpdate(List<UserInfo> userInfos) {
         for (UserInfo info : userInfos) {
             userInfoCache.put(info.uid, info);
+            // 群成员显示名也依赖用户信息（如好友别名），一并失效
+            String prefix = info.uid + "@";
+            for (String key : groupUserCache.snapshot().keySet()) {
+                if (key.startsWith(prefix)) {
+                    groupUserCache.remove(key);
+                }
+            }
         }
         mainHandler.post(() -> {
             for (OnUserInfoUpdateListener listener : userInfoUpdateListeners) {

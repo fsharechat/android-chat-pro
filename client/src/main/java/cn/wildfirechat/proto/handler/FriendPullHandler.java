@@ -9,6 +9,9 @@ import com.comsince.github.push.Signal;
 import com.comsince.github.push.SubSignal;
 import com.google.protobuf.InvalidProtocolBufferException;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import cn.wildfirechat.proto.JavaProtoLogic;
 import cn.wildfirechat.proto.ProtoService;
 import cn.wildfirechat.proto.WFCMessage;
@@ -32,12 +35,18 @@ public class FriendPullHandler extends AbstractMessageHandler {
         try {
             WFCMessage.GetFriendsResult getFriendsResult = WFCMessage.GetFriendsResult.parseFrom(byteBufferList.getAllByteArray());
             String[] friendList = new String[getFriendsResult.getEntryCount()];
+            Map<String, String> aliases = new HashMap<>();
             for(int i = 0;i < getFriendsResult.getEntryCount(); i++){
                 friendList[i] = getFriendsResult.getEntry(i).getUid();
+                aliases.put(friendList[i], getFriendsResult.getEntry(i).getAlias());
                 String friend = friendList[i];
 //                log.i("friend list "+friend);
             }
 
+            if(errorCode == 0){
+                //请求版本为 0，结果是全量好友列表，别名直接整体替换
+                protoService.updateFriendAliases(aliases);
+            }
             if(friendList.length != 0){
                 protoService.getImMemoryStore().setFriendArr(friendList,true);
                 JavaProtoLogic.onFriendListUpdated(friendList);

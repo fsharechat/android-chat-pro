@@ -28,7 +28,6 @@ import cn.wildfire.chat.kit.setting.SettingActivity;
 import cn.wildfire.chat.kit.user.UserInfoActivity;
 import cn.wildfire.chat.kit.user.UserViewModel;
 import cn.wildfirechat.chat.R;
-import cn.wildfirechat.model.NullUserInfo;
 import cn.wildfirechat.model.UserInfo;
 
 public class MeFragment extends Fragment {
@@ -118,10 +117,8 @@ public class MeFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        // 断连时拉取失败只能拿到 NullUserInfo，回到前台时补拉一次
-        if (userInfo instanceof NullUserInfo) {
-            loadMyInfo();
-        }
+        // 回到前台时重新拉取：断连时只能拿到 NullUserInfo，且其他端（如 PC）修改昵称/头像不会通知本端
+        loadMyInfo();
     }
 
     @Override

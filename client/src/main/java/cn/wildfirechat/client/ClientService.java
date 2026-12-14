@@ -1651,6 +1651,10 @@ public class ClientService extends Service implements
         userInfo.updateDt = protoUserInfo.getUpdateDt();
         userInfo.type = protoUserInfo.getType();
         userInfo.friendAlias = protoUserInfo.getFriendAlias();
+        if (TextUtils.isEmpty(userInfo.friendAlias)) {
+            //好友别名不随用户信息下发，单独存在 ProtoService，这里按 uid 补上
+            userInfo.friendAlias = JavaProtoLogic.getFriendAlias(userInfo.uid);
+        }
         userInfo.groupAlias = protoUserInfo.getGroupAlias();
         return userInfo;
     }

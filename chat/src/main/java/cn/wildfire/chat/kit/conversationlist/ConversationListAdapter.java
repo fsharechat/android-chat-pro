@@ -80,14 +80,14 @@ public class ConversationListAdapter extends RecyclerView.Adapter<RecyclerView.V
 
         for (int i = 0; i < conversationInfos.size(); i++) {
             for (UserInfo userInfo : userInfos) {
-                if (conversationInfos.get(i).lastMessage == null) {
-                    continue;
-                }
                 ConversationInfo conversationInfo = conversationInfos.get(i);
+                // 单聊标题取对方名字，没有最后一条消息时也要刷新
                 if (conversationInfo.conversation.type == Conversation.ConversationType.Single
                         && conversationInfo.conversation.target.equals(userInfo.uid)) {
                     notifyItemChanged(headerCount() + i);
-                } else if (conversationInfo.lastMessage.sender.equals(userInfo.uid)) {
+                    break;
+                } else if (conversationInfo.lastMessage != null
+                        && userInfo.uid.equals(conversationInfo.lastMessage.sender)) {
                     // TODO 以后可能会添加header
                     notifyItemChanged(headerCount() + i);
                     break;

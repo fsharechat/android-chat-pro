@@ -140,6 +140,10 @@ public abstract class AbstractProtoService implements PushMessageCallback {
         return userName;
     }
 
+    protected Context getContext(){
+        return context;
+    }
+
     public void setToken(String token){
         this.token = token;
     }
@@ -213,6 +217,11 @@ public abstract class AbstractProtoService implements PushMessageCallback {
         JavaProtoLogic.onConnectionStatusChanged(ConnectionStatusConnected);
         cancelHeartbeatTimeoutTimer();
         sendHeartbeat(heartbeatManager.currentHeartInterval());
+        refreshMyUserInfo();
+    }
+
+    /** 连接建立后刷新自己的用户信息，以同步其他端的资料修改 */
+    protected void refreshMyUserInfo(){
     }
 
     private void scheduleConnectAckTimeout(){

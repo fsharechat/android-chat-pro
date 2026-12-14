@@ -220,7 +220,11 @@ public class ConversationActivity extends WfcBaseActivity implements
             }
             int start = layoutManager.findFirstVisibleItemPosition();
             int end = layoutManager.findLastVisibleItemPosition();
-            adapter.notifyItemRangeChanged(start, end - start, userInfos);
+            if (start == RecyclerView.NO_POSITION || end == RecyclerView.NO_POSITION) {
+                return;
+            }
+            // end 是最后一个可见项的下标，数量要 +1，否则最底下那条消息不会刷新
+            adapter.notifyItemRangeChanged(start, end - start + 1, userInfos);
         }
     };
 

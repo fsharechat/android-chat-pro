@@ -1,6 +1,10 @@
 package cn.wildfirechat.proto;
 import android.content.Context;
+import android.preference.PreferenceManager;
 import android.text.TextUtils;
+
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.TypeReference;
 import com.comsince.github.core.future.SimpleFuture;
 import com.comsince.github.push.Signal;
 import com.comsince.github.push.SubSignal;
@@ -11,8 +15,12 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import cn.wildfirechat.ErrorCode;
 import cn.wildfirechat.alarm.AlarmWrapper;
@@ -32,6 +40,7 @@ import cn.wildfirechat.proto.handler.CreateGroupHandler;
 import cn.wildfirechat.proto.handler.DeliveryReportHandler;
 import cn.wildfirechat.proto.handler.DismissGroupHandler;
 import cn.wildfirechat.proto.handler.FriendPullHandler;
+import cn.wildfirechat.proto.handler.SetFriendAliasHandler;
 import cn.wildfirechat.proto.handler.FriendRequestHandler;
 import cn.wildfirechat.proto.handler.GetMinioUploadUrlHandler;
 import cn.wildfirechat.proto.handler.GetUserInfoMessageHanlder;
@@ -98,6 +107,7 @@ public class ProtoService extends AbstractProtoService {
         messageHandlers.add(new DismissGroupHandler(this));
         messageHandlers.add(new ModifyGroupInfoHandler(this));
         messageHandlers.add(new ModifyMyInfoHandler(this));
+        messageHandlers.add(new SetFriendAliasHandler(this));
         messageHandlers.add(new QiniuTokenHandler(this));
         messageHandlers.add(new RecallMessageHandler(this));
         messageHandlers.add(new SpeechToTextHandler(this));
@@ -164,7 +174,71 @@ public class ProtoService extends AbstractProtoService {
             WFCMessage.InfoEntry infoEntry = WFCMessage.InfoEntry.newBuilder().setType(entry.getKey()).setValue(entry.getValue()).build();
             modifyMyInfoBuilder.addEntry(infoEntry);
         }
-        sendMessage(Signal.PUBLISH,SubSignal.MMI,modifyMyInfoBuilder.build().toByteArray(),callback);
+        sendMessage(Signal.PUBLISH,SubSignal.MMI,modifyMyInfoBuilder.build().toByteArray(),new JavaProtoLogic.IGeneralCallback() {
+            @Override
+            public void onSuccess() {
+                //本地用户信息缓存只在 refresh 时才会更新，修改成功后先把新值写回，
+                //否则上层随后读取到的仍是旧昵称/头像
+                applyMyInfoLocally(values);
+                if(callback != null){
+                    callback.onSuccess();
+                }
+            }
+
+            @Override
+            public void onFailure(int errorCode) {
+                if(callback != null){
+                    callback.onFailure(errorCode);
+                }
+            }
+        });
+    }
+
+    private void applyMyInfoLocally(Map<Integer, String> values){
+        String uid = getUserName();
+        if(uid == null){
+            return;
+        }
+        ProtoUserInfo userInfo = imMemoryStore.getUserInfo(uid);
+        if(userInfo == null){
+            return;
+        }
+        for(Map.Entry<Integer,String> entry: values.entrySet()){
+            String value = entry.getValue();
+            switch (entry.getKey()){
+                case 0: userInfo.setDisplayName(value); break;
+                case 1: userInfo.setPortrait(value); break;
+                case 2:
+                    try {
+                        userInfo.setGender(Integer.parseInt(value));
+                    } catch (NumberFormatException ignore) {
+                    }
+                    break;
+                case 3: userInfo.setMobile(value); break;
+                case 4: userInfo.setEmail(value); break;
+                case 5: userInfo.setAddress(value); break;
+                case 6: userInfo.setCompany(value); break;
+                case 8: userInfo.setExtra(value); break;
+                default: break;
+            }
+        }
+        imMemoryStore.addUserInfo(userInfo);
+    }
+
+    /**
+     * 异步从服务端拉取自己的用户信息。服务端修改资料后不会通知其他设备（如 PC 端改了昵称），
+     * 连接建立时主动拉一次；结果由 GetUserInfoMessageHanlder 写入缓存并通知界面。
+     */
+    @Override
+    protected void refreshMyUserInfo(){
+        String uid = getUserName();
+        if(uid == null || uid.isEmpty()){
+            return;
+        }
+        WFCMessage.PullUserRequest request = WFCMessage.PullUserRequest.newBuilder()
+                .addRequest(WFCMessage.UserRequest.newBuilder().setUid(uid).build())
+                .build();
+        sendMessageSync(Signal.PUBLISH,SubSignal.UPUI,request.toByteArray());
     }
 
     public ProtoUserInfo[] getUserInfos(String[] userIds, String groupId){
@@ -261,6 +335,123 @@ public class ProtoService extends AbstractProtoService {
 
     public boolean isMyFriend(String userId){
         return imMemoryStore.isMyFriend(userId);
+    }
+
+    /** 好友别名，uid -> alias。来源是 FP 拉取结果，落到 SharedPreferences 以便离线启动时也能显示 */
+    private final Map<String, String> friendAliasMap = new ConcurrentHashMap<>();
+    private String friendAliasLoadedUser;
+
+    private String friendAliasPrefKey(String uid){
+        return "friend_alias_" + uid;
+    }
+
+    private synchronized void ensureFriendAliasLoaded(){
+        String uid = getUserName();
+        if(uid == null || uid.equals(friendAliasLoadedUser)){
+            return;
+        }
+        friendAliasMap.clear();
+        String json = PreferenceManager.getDefaultSharedPreferences(getContext()).getString(friendAliasPrefKey(uid), "");
+        if(!TextUtils.isEmpty(json)){
+            try {
+                Map<String, String> saved = JSON.parseObject(json, new TypeReference<Map<String, String>>(){});
+                if(saved != null){
+                    friendAliasMap.putAll(saved);
+                }
+            } catch (Exception e) {
+                log.e("load friend alias error "+e.getMessage());
+            }
+        }
+        friendAliasLoadedUser = uid;
+    }
+
+    private void saveFriendAlias(){
+        String uid = getUserName();
+        if(uid == null){
+            return;
+        }
+        PreferenceManager.getDefaultSharedPreferences(getContext()).edit()
+                .putString(friendAliasPrefKey(uid), JSON.toJSONString(new HashMap<>(friendAliasMap))).apply();
+    }
+
+    public String getFriendAlias(String userId){
+        if(userId == null){
+            return null;
+        }
+        ensureFriendAliasLoaded();
+        return friendAliasMap.get(userId);
+    }
+
+    public void setFriendAlias(String userId, String alias, JavaProtoLogic.IGeneralCallback callback){
+        String newAlias = alias == null ? "" : alias;
+        //服务端复用 AddFriendRequest：target_uid 为好友，reason 为别名
+        WFCMessage.AddFriendRequest request = WFCMessage.AddFriendRequest.newBuilder()
+                .setTargetUid(userId)
+                .setReason(newAlias)
+                .build();
+        sendMessage(Signal.PUBLISH, SubSignal.FALS, request.toByteArray(), new JavaProtoLogic.IGeneralCallback() {
+            @Override
+            public void onSuccess() {
+                //服务端随后也会发 FN 触发全量拉取，这里先写本地，界面立即生效
+                ensureFriendAliasLoaded();
+                Map<String, String> aliases = new HashMap<>(friendAliasMap);
+                aliases.put(userId, newAlias);
+                updateFriendAliases(aliases);
+                if(callback != null){
+                    callback.onSuccess();
+                }
+            }
+
+            @Override
+            public void onFailure(int errorCode) {
+                if(callback != null){
+                    callback.onFailure(errorCode);
+                }
+            }
+        });
+    }
+
+    /**
+     * 用 FP 全量拉取到的别名替换本地别名，有变化的用户通知界面刷新
+     */
+    public void updateFriendAliases(Map<String, String> aliases){
+        ensureFriendAliasLoaded();
+        Set<String> changed = new HashSet<>();
+        for(Map.Entry<String, String> entry : aliases.entrySet()){
+            String value = entry.getValue() == null ? "" : entry.getValue();
+            String old = friendAliasMap.get(entry.getKey());
+            if(!value.equals(old == null ? "" : old)){
+                changed.add(entry.getKey());
+            }
+        }
+        for(Map.Entry<String, String> entry : friendAliasMap.entrySet()){
+            if(!aliases.containsKey(entry.getKey()) && !TextUtils.isEmpty(entry.getValue())){
+                changed.add(entry.getKey());
+            }
+        }
+        if(changed.isEmpty()){
+            return;
+        }
+        friendAliasMap.clear();
+        for(Map.Entry<String, String> entry : aliases.entrySet()){
+            if(!TextUtils.isEmpty(entry.getValue())){
+                friendAliasMap.put(entry.getKey(), entry.getValue());
+            }
+        }
+        saveFriendAlias();
+        log.i("friend alias changed "+changed);
+
+        List<ProtoUserInfo> updated = new ArrayList<>();
+        for(String uid : changed){
+            ProtoUserInfo userInfo = imMemoryStore.getUserInfo(uid);
+            if(userInfo != null){
+                updated.add(userInfo);
+            }
+        }
+        if(!updated.isEmpty()){
+            //别名在 ClientService.convertProtoUserInfo 中按 uid 填充
+            JavaProtoLogic.onUserInfoUpdated(updated.toArray(new ProtoUserInfo[0]));
+        }
     }
 
     /**
