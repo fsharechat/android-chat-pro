@@ -1,5 +1,20 @@
 [
   {
+    "versionName": "2.0.31",
+    "versionCode": 20031,
+    "date": "2026-12-14",
+    "changes": [
+      {
+        "type": "improve",
+        "content": "未读消息角标恢复为红底白字，会话列表与底部导航栏一致。"
+      },
+      {
+        "type": "improve",
+        "content": "联系人列表去掉白色背景，与会话列表统一为 Ember 底色。"
+      }
+    ]
+  },
+  {
     "versionName": "2.0.30",
     "versionCode": 20030,
     "date": "2026-12-14",

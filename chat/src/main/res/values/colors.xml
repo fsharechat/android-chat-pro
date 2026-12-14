@@ -25,7 +25,7 @@
 
     <!-- ============ 兼容旧命名（值已重映射到新色板） ============ -->
     <color name="white">@color/surface</color>
-    <color name="badge_text_color">@color/ember_on_amber</color>
+    <color name="badge_text_color">#FFFFFF</color>
     <color name="text_color_white">@color/ember_on_amber</color>
     <color name="line">@color/fog</color>
 
@@ -79,7 +79,7 @@
     <color name="message_bubble_send_bg">@color/ember_send_bubble</color>
 
     <!--未读消息胶囊徽标-->
-    <color name="unread_badge_bg">@color/ember_orange</color>
+    <color name="unread_badge_bg">#FA5151</color>
 
     <!--位置消息文字-->
     <color name="location_text_send">@color/ember_send_text</color>

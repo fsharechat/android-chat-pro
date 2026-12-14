@@ -4,7 +4,7 @@
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/white"
+    android:background="@color/ember_canvas"
     android:orientation="vertical">
 
     <!--字母分组标签：透明底，仅文字（参考 Pinned/Other 样式）-->
@@ -27,7 +27,7 @@
         android:id="@+id/contactLinearLayout"
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:background="@drawable/selector_common_item"
+        android:background="@drawable/selector_ember_row"
         android:gravity="center_vertical"
         android:paddingLeft="16dp"
         android:paddingRight="16dp">
