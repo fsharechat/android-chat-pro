@@ -16,6 +16,8 @@
             android:id="@+id/contentTextView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:autoLink="phone|email|map|web"
+            android:linksClickable="true"
             android:lineSpacingExtra="2dp"
             android:paddingLeft="16dp"
             android:paddingTop="16dp"
