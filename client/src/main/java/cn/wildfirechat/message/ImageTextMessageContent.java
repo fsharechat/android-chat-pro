@@ -3,6 +3,7 @@ package cn.wildfirechat.message;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Parcel;
+import android.text.TextUtils;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -107,7 +108,7 @@ public class ImageTextMessageContent extends MessageContent {
 
     @Override
     public String digest(Message message) {
-        return content;
+        return TextUtils.isEmpty(title) ? "[链接]" : "[链接] " + title;
     }
 
 

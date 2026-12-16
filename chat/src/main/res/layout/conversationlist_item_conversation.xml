@@ -18,16 +18,32 @@
         android:paddingBottom="7dp">
 
         <!--头像：与右侧两行文字区域等高，压低单条会话高度-->
-        <de.hdodenhof.circleimageview.CircleImageView
-            android:id="@+id/portraitImageView"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:src="@mipmap/ic_launcher" />
+        <!--头像 + 免打扰未读红点（右上角，类似微信）-->
+        <FrameLayout
+            android:layout_width="52dp"
+            android:layout_height="52dp">
+
+            <de.hdodenhof.circleimageview.CircleImageView
+                android:id="@+id/portraitImageView"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="bottom|start"
+                android:src="@mipmap/ic_launcher" />
+
+            <View
+                android:id="@+id/unreadDotView"
+                android:layout_width="10dp"
+                android:layout_height="10dp"
+                android:layout_gravity="top|end"
+                android:background="@drawable/shape_unread_dot"
+                android:visibility="gone"
+                tools:visibility="visible" />
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginLeft="12dp"
+            android:layout_marginLeft="8dp"
             android:layout_weight="1"
             android:orientation="vertical">
 

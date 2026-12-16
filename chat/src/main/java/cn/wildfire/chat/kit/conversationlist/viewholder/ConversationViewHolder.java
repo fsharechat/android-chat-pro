@@ -31,6 +31,7 @@ import cn.wildfirechat.chat.R;
 import cn.wildfirechat.client.ConnectionStatus;
 import cn.wildfirechat.message.Message;
 import cn.wildfirechat.message.core.MessageDirection;
+import cn.wildfirechat.message.notification.NotificationMessageContent;
 import cn.wildfirechat.model.Conversation;
 import cn.wildfirechat.model.ConversationInfo;
 import cn.wildfirechat.model.GroupInfo;
@@ -57,6 +58,8 @@ public abstract class ConversationViewHolder extends RecyclerView.ViewHolder {
     protected ImageView silentImageView;
     @Bind(R.id.unreadCountTextView)
     protected TextView unreadCountTextView;
+    @Bind(R.id.unreadDotView)
+    protected View unreadDotView;
     @Bind(R.id.contentTextView)
     protected TextView contentTextView;
     @Bind(R.id.promptTextView)
@@ -97,12 +100,15 @@ public abstract class ConversationViewHolder extends RecyclerView.ViewHolder {
         statusImageView.setVisibility(View.GONE);
 
         itemView.setBackgroundResource(conversationInfo.isTop ? R.drawable.selector_ember_row_top : R.drawable.selector_ember_row);
-        if (conversationInfo.unreadCount.unread > 0) {
+        int unread = conversationInfo.unreadCount.unread;
+        // 免打扰：头像右上角红点 + 预览前缀"[N条]"；否则右侧数字角标（同微信）
+        if (unread > 0 && !conversationInfo.isSilent) {
             unreadCountTextView.setVisibility(View.VISIBLE);
-            unreadCountTextView.setText(conversationInfo.unreadCount.unread + "");
+            unreadCountTextView.setText(unread > 99 ? "99+" : String.valueOf(unread));
         } else {
             unreadCountTextView.setVisibility(View.GONE);
         }
+        unreadDotView.setVisibility(unread > 0 && conversationInfo.isSilent ? View.VISIBLE : View.GONE);
 
         Draft draft = Draft.fromDraftJson(conversationInfo.draft);
         if (draft != null && !TextUtils.isEmpty(draft.getContent())) {
@@ -122,12 +128,18 @@ public abstract class ConversationViewHolder extends RecyclerView.ViewHolder {
                 Message lastMessage = conversationInfo.lastMessage;
                 // the message maybe invalid
                 try {
-                    if (conversationInfo.conversation.type == Conversation.ConversationType.Group && lastMessage.direction == MessageDirection.Receive) {
+                    // 群聊他人消息显示"发送者: 摘要"；群提示类通知消息不加发送者
+                    if (conversationInfo.conversation.type == Conversation.ConversationType.Group
+                            && lastMessage.direction == MessageDirection.Receive
+                            && !(lastMessage.content instanceof NotificationMessageContent)) {
                         GroupViewModel groupViewModel = ViewModelProviders.of(fragment).get(GroupViewModel.class);
                         String senderDisplayName = groupViewModel.getGroupMemberDisplayName(conversationInfo.conversation.target, conversationInfo.lastMessage.sender);
-                        content = senderDisplayName + ":" + lastMessage.digest();
+                        content = TextUtils.isEmpty(senderDisplayName) ? lastMessage.digest() : senderDisplayName + ": " + lastMessage.digest();
                     } else {
                         content = lastMessage.digest();
+                    }
+                    if (conversationInfo.isSilent && unread > 1) {
+                        content = "[" + unread + "条] " + content;
                     }
                 } catch (Exception e) {
                     e.printStackTrace();

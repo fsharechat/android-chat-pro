@@ -108,7 +108,7 @@ public class LocationMessageContent extends MessageContent {
 
     @Override
     public String digest(Message message) {
-        return "位置";
+        return "[位置]";
     }
 
 
