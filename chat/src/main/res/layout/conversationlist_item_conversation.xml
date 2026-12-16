@@ -47,9 +47,8 @@
                     android:fontFamily="sans-serif"
                     android:maxLines="1"
                     android:text="wfc"
-                    android:textColor="@color/ink"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:textColor="@color/conv_list_title"
+                    android:textSize="17sp" />
 
                 <TextView
                     android:id="@+id/timeTextView"
@@ -58,7 +57,7 @@
                     android:layout_marginLeft="8dp"
                     android:maxLines="1"
                     android:text="12:01"
-                    android:textColor="@color/mist"
+                    android:textColor="@color/conv_list_time"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -100,7 +99,7 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:singleLine="true"
-                    android:textColor="@color/ink"
+                    android:textColor="@color/conv_list_preview"
                     android:textSize="14sp"
                     tools:text="content" />
 
@@ -110,7 +109,7 @@
                     android:layout_height="14dp"
                     android:layout_marginLeft="6dp"
                     android:src="@mipmap/block_notification"
-                    android:tint="@color/mist"
+                    android:tint="@color/conv_list_time"
                     android:visibility="gone"
                     tools:visibility="visible" />
 
