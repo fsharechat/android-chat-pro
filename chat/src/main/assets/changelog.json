@@ -1,5 +1,16 @@
 [
   {
+    "versionName": "2.0.34",
+    "versionCode": 20034,
+    "date": "2026-12-16",
+    "changes": [
+      {
+        "type": "improve",
+        "content": "会话列表排版优化：会话名加深加粗更醒目，预览与时间字号缩小，列表间距更紧凑。"
+      }
+    ]
+  },
+  {
     "versionName": "2.0.33",
     "versionCode": 20033,
     "date": "2026-12-16",

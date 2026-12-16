@@ -13,15 +13,15 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingLeft="16dp"
-        android:paddingTop="10dp"
+        android:paddingTop="7dp"
         android:paddingRight="16dp"
-        android:paddingBottom="10dp">
+        android:paddingBottom="7dp">
 
         <!--头像：与右侧两行文字区域等高，压低单条会话高度-->
         <de.hdodenhof.circleimageview.CircleImageView
             android:id="@+id/portraitImageView"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:src="@mipmap/ic_launcher" />
 
         <LinearLayout
@@ -44,7 +44,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:ellipsize="end"
-                    android:fontFamily="sans-serif"
+                    android:fontFamily="sans-serif-medium"
                     android:maxLines="1"
                     android:text="wfc"
                     android:textColor="@color/conv_list_title"
@@ -58,7 +58,7 @@
                     android:maxLines="1"
                     android:text="12:01"
                     android:textColor="@color/conv_list_time"
-                    android:textSize="12sp" />
+                    android:textSize="11sp" />
             </LinearLayout>
 
             <!--第二行：草稿/状态 + 消息预览 + 未读角标（在时间正下方）-->
@@ -78,7 +78,7 @@
                     android:maxLines="1"
                     android:text="@string/draft"
                     android:textColor="@color/coral"
-                    android:textSize="14sp"
+                    android:textSize="13sp"
                     android:visibility="gone"
                     tools:visibility="visible" />
 
@@ -100,7 +100,7 @@
                     android:ellipsize="end"
                     android:singleLine="true"
                     android:textColor="@color/conv_list_preview"
-                    android:textSize="14sp"
+                    android:textSize="13sp"
                     tools:text="content" />
 
                 <ImageView
