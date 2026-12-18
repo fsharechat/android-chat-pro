@@ -48,6 +48,43 @@ public class BitmapUtils {
         return baos.toByteArray();
     }
 
+    /** 图片消息缩略图最长边。只是原图加载出来前的占位，与 iOS 一致 */
+    public static final int IMAGE_THUMBNAIL_EDGE = 160;
+    /** 视频消息缩略图最长边。视频封面一直显示，比图片缩略图留得大一些，与 iOS 一致 */
+    public static final int VIDEO_THUMBNAIL_EDGE = 240;
+    /** 随消息发送的缩略图 JPEG 质量 */
+    public static final int THUMBNAIL_QUALITY = 50;
+
+    /**
+     * 生成随消息一起发送的缩略图字节：最长边超过 maxEdge 时等比缩小，再按 THUMBNAIL_QUALITY 压成 JPEG。
+     * 缩略图放在消息体里，首次登录拉取消息时会全部下发，尺寸直接决定拉取包的大小。
+     */
+    public static byte[] encodeThumbnail(Bitmap bitmap, int maxEdge) {
+        if (bitmap == null || bitmap.isRecycled()) {
+            return null;
+        }
+        Bitmap scaled = scaleToMaxEdge(bitmap, maxEdge);
+        byte[] data = compressToJpeg(scaled, THUMBNAIL_QUALITY);
+        if (scaled != bitmap) {
+            scaled.recycle();
+        }
+        return data;
+    }
+
+    /** 等比缩小到最长边不超过 maxEdge，本来就够小时原样返回 */
+    public static Bitmap scaleToMaxEdge(Bitmap bitmap, int maxEdge) {
+        int width = bitmap.getWidth();
+        int height = bitmap.getHeight();
+        int edge = Math.max(width, height);
+        if (edge <= maxEdge || edge <= 0) {
+            return bitmap;
+        }
+        float scale = maxEdge / (float) edge;
+        int newWidth = Math.max(1, Math.round(width * scale));
+        int newHeight = Math.max(1, Math.round(height * scale));
+        return Bitmap.createScaledBitmap(bitmap, newWidth, newHeight, true);
+    }
+
     public static Bitmap compressImage(Bitmap originalBitmap, int maxWidth, int maxHeight, int quality) {
         // 获取原始图片的宽度和高度
         int originalWidth = originalBitmap.getWidth();

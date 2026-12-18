@@ -3,8 +3,6 @@ package cn.wildfirechat.message;
 import android.graphics.Bitmap;
 import android.os.Parcel;
 
-import java.io.ByteArrayOutputStream;
-
 import cn.wildfirechat.proto.util.BitmapUtils;
 import cn.wildfirechat.message.core.ContentTag;
 import cn.wildfirechat.message.core.MessageContentType;
@@ -40,9 +38,7 @@ public class ImageMessageContent extends MediaMessageContent {
     public MessagePayload encode() {
         MessagePayload payload = super.encode();
         payload.searchableContent = "[图片]";
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        thumbnail.compress(Bitmap.CompressFormat.JPEG, 75, baos);
-        payload.binaryContent = baos.toByteArray();
+        payload.binaryContent = BitmapUtils.encodeThumbnail(thumbnail, BitmapUtils.IMAGE_THUMBNAIL_EDGE);
         return payload;
     }
 

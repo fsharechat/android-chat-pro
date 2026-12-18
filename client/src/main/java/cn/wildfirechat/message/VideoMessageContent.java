@@ -5,8 +5,6 @@ import android.media.ThumbnailUtils;
 import android.os.Parcel;
 import android.provider.MediaStore;
 
-import java.io.ByteArrayOutputStream;
-
 import cn.wildfirechat.proto.util.BitmapUtils;
 import cn.wildfirechat.message.core.ContentTag;
 import cn.wildfirechat.message.core.MessageContentType;
@@ -28,9 +26,15 @@ public class VideoMessageContent extends MediaMessageContent {
     public VideoMessageContent(String videoPath) {
         this.localPath = videoPath;
 
-        this.thumbnail = ThumbnailUtils.createVideoThumbnail(videoPath, MediaStore.Video.Thumbnails.MICRO_KIND);
-        this.thumbnail = ThumbnailUtils.extractThumbnail(this.thumbnail, 320, 240,
-                ThumbnailUtils.OPTIONS_RECYCLE_INPUT);
+        // MINI_KIND（最长边 512）再等比缩到 VIDEO_THUMBNAIL_EDGE：原先取 96×96 的 MICRO_KIND 再裁切放大到
+        // 320×240，字节多、画面糊，竖屏视频还会被裁成横屏
+        Bitmap frame = ThumbnailUtils.createVideoThumbnail(videoPath, MediaStore.Video.Thumbnails.MINI_KIND);
+        if (frame != null) {
+            this.thumbnail = BitmapUtils.scaleToMaxEdge(frame, BitmapUtils.VIDEO_THUMBNAIL_EDGE);
+            if (this.thumbnail != frame) {
+                frame.recycle();
+            }
+        }
         this.mediaType = MessageContentMediaType.VIDEO;
     }
 
@@ -47,9 +51,7 @@ public class VideoMessageContent extends MediaMessageContent {
     public MessagePayload encode() {
         MessagePayload payload = super.encode();
         payload.searchableContent = "[视频]";
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        thumbnail.compress(Bitmap.CompressFormat.JPEG, 75, baos);
-        payload.binaryContent = baos.toByteArray();
+        payload.binaryContent = BitmapUtils.encodeThumbnail(thumbnail, BitmapUtils.VIDEO_THUMBNAIL_EDGE);
         return payload;
     }
 
