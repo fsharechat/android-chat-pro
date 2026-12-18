@@ -1,9 +1,13 @@
 package cn.wildfirechat.message;
 
 import android.graphics.Bitmap;
+import android.media.MediaMetadataRetriever;
 import android.media.ThumbnailUtils;
 import android.os.Parcel;
 import android.provider.MediaStore;
+
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import cn.wildfirechat.proto.util.BitmapUtils;
 import cn.wildfirechat.message.core.ContentTag;
@@ -18,6 +22,11 @@ import cn.wildfirechat.message.core.PersistFlag;
 @ContentTag(type = MessageContentType.ContentType_Video, flag = PersistFlag.Persist_And_Count)
 public class VideoMessageContent extends MediaMessageContent {
     private Bitmap thumbnail;
+    /**
+     * 视频时长（秒），放在 payload.content 的 JSON 里：{"duration": 秒}，与 iOS / Web / PC 一致。
+     * 旧版本发出的视频没有这个字段，为 0，界面上不显示时长
+     */
+    private int duration;
 
     // 所有消息都需要一个默认构造函数
     public VideoMessageContent() {
@@ -35,7 +44,32 @@ public class VideoMessageContent extends MediaMessageContent {
                 frame.recycle();
             }
         }
+        this.duration = readDurationSeconds(videoPath);
         this.mediaType = MessageContentMediaType.VIDEO;
+    }
+
+    private static int readDurationSeconds(String videoPath) {
+        MediaMetadataRetriever retriever = new MediaMetadataRetriever();
+        try {
+            retriever.setDataSource(videoPath);
+            String millis = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
+            return millis == null ? 0 : Math.round(Long.parseLong(millis) / 1000f);
+        } catch (RuntimeException e) {
+            return 0;
+        } finally {
+            try {
+                retriever.release();
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    public int getDuration() {
+        return duration;
+    }
+
+    public void setDuration(int duration) {
+        this.duration = duration;
     }
 
     public Bitmap getThumbnail() {
@@ -52,6 +86,12 @@ public class VideoMessageContent extends MediaMessageContent {
         MessagePayload payload = super.encode();
         payload.searchableContent = "[视频]";
         payload.binaryContent = BitmapUtils.encodeThumbnail(thumbnail, BitmapUtils.VIDEO_THUMBNAIL_EDGE);
+        try {
+            JSONObject json = new JSONObject();
+            json.put("duration", duration);
+            payload.content = json.toString();
+        } catch (JSONException ignored) {
+        }
         return payload;
     }
 
@@ -61,6 +101,13 @@ public class VideoMessageContent extends MediaMessageContent {
         super.decode(payload);
         if (payload.binaryContent != null) {
             thumbnail = BitmapUtils.decodeBoundedBitmap(payload.binaryContent, BitmapUtils.MAX_THUMBNAIL_EDGE);
+        }
+        duration = 0;
+        if (payload.content != null && !payload.content.isEmpty()) {
+            try {
+                duration = new JSONObject(payload.content).optInt("duration", 0);
+            } catch (JSONException ignored) {
+            }
         }
     }
 
@@ -84,6 +131,7 @@ public class VideoMessageContent extends MediaMessageContent {
         dest.writeInt(this.mediaType == null ? -1 : this.mediaType.ordinal());
         dest.writeInt(this.mentionedType);
         dest.writeStringList(this.mentionedTargets);
+        dest.writeInt(this.duration);
     }
 
     protected VideoMessageContent(Parcel in) {
@@ -94,6 +142,7 @@ public class VideoMessageContent extends MediaMessageContent {
         this.mediaType = tmpMediaType == -1 ? null : MessageContentMediaType.values()[tmpMediaType];
         this.mentionedType = in.readInt();
         this.mentionedTargets = in.createStringArrayList();
+        this.duration = in.readInt();
     }
 
     public static final Creator<VideoMessageContent> CREATOR = new Creator<VideoMessageContent>() {

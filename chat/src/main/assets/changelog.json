@@ -1,5 +1,16 @@
 [
   {
+    "versionName": "2.0.37",
+    "versionCode": 20037,
+    "date": "2026-12-18",
+    "changes": [
+      {
+        "type": "add",
+        "content": "视频消息封面右下角显示视频时长；发送的视频附带时长，iOS、Web、PC 端也能显示。"
+      }
+    ]
+  },
+  {
     "versionName": "2.0.36",
     "versionCode": 20036,
     "date": "2026-12-18",

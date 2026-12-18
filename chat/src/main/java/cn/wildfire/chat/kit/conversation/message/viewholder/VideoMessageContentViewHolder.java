@@ -2,9 +2,11 @@ package cn.wildfire.chat.kit.conversation.message.viewholder;
 
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.RecyclerView;
@@ -31,6 +33,8 @@ public class VideoMessageContentViewHolder extends MediaMessageContentViewHolder
     BubbleImageView imageView;
     @Bind(R.id.playImageView)
     ImageView playImageView;
+    @Bind(R.id.durationTextView)
+    TextView durationTextView;
 
     public VideoMessageContentViewHolder(FragmentActivity context, RecyclerView.Adapter adapter, View itemView) {
         super(context, adapter, itemView);
@@ -47,6 +51,14 @@ public class VideoMessageContentViewHolder extends MediaMessageContentViewHolder
             fitMediaSize(imageView, 0, 0);
             imageView.setImageResource(R.mipmap.img_video_default);
             playImageView.setVisibility(View.GONE);
+        }
+        // 旧版本发出的视频没有时长（为 0），不显示
+        int duration = fileMessage.getDuration();
+        if (duration > 0) {
+            durationTextView.setText(String.format(Locale.getDefault(), "%d:%02d", duration / 60, duration % 60));
+            durationTextView.setVisibility(View.VISIBLE);
+        } else {
+            durationTextView.setVisibility(View.GONE);
         }
     }
 
