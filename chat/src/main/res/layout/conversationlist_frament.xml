@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:layout_height="match_parent">
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerView"
@@ -10,4 +9,22 @@
         android:paddingBottom="@dimen/glass_tab_content_inset"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
-</LinearLayout>
+
+    <!-- 首次登录拉取首屏期间、列表为空时铺满列表区域 -->
+    <cn.wildfire.chat.kit.widget.ConversationSkeletonView
+        android:id="@+id/skeletonView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/emptyView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="96dp"
+        android:text="暂无会话"
+        android:textColor="@color/mist"
+        android:textSize="14sp"
+        android:visibility="gone" />
+</FrameLayout>

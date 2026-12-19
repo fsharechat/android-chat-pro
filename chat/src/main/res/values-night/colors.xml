@@ -123,4 +123,7 @@
     <color name="conv_list_title">#FFFFFF</color>
     <color name="conv_list_preview">#8A8A8A</color>
     <color name="conv_list_time">#666666</color>
+    <!-- 首次登录会话列表骨架屏：占位底色与扫光高光 -->
+    <color name="skeleton_base">#21FFFFFF</color>
+    <color name="skeleton_shine">#1AFFFFFF</color>
 </resources>

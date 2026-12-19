@@ -2,6 +2,8 @@ package cn.wildfire.chat.kit.conversationlist;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -32,6 +34,7 @@ import cn.wildfire.chat.kit.conversationlist.notification.ConnectionStatusNotifi
 import cn.wildfire.chat.kit.conversationlist.notification.StatusNotificationViewModel;
 import cn.wildfire.chat.kit.user.UserViewModel;
 import cn.wildfire.chat.kit.widget.dialog.FshareDialog;
+import cn.wildfire.chat.kit.widget.ConversationSkeletonView;
 import cn.wildfire.chat.kit.widget.GlassEdgeEffectFactory;
 import cn.wildfirechat.chat.R;
 import cn.wildfirechat.client.ConnectionStatus;
@@ -43,6 +46,34 @@ import cn.wildfirechat.remote.ChatManager;
 public class ConversationListFragment extends Fragment {
     private RecyclerView recyclerView;
     private ConversationListAdapter adapter;
+    private ConversationSkeletonView skeletonView;
+    private View emptyView;
+
+    // 骨架屏兜底：连接或收取一直不结束时，最多显示这么久就换成「暂无会话」
+    private static final long SKELETON_TIMEOUT_MS = 30 * 1000;
+    private final Handler skeletonHandler = new Handler(Looper.getMainLooper());
+    private Integer connectionStatus;
+    private boolean skeletonTimedOut;
+    private final Runnable skeletonTimeoutRunnable = () -> {
+        skeletonTimedOut = true;
+        updateLoadingState();
+    };
+    private final RecyclerView.AdapterDataObserver loadingStateObserver = new RecyclerView.AdapterDataObserver() {
+        @Override
+        public void onChanged() {
+            updateLoadingState();
+        }
+
+        @Override
+        public void onItemRangeInserted(int positionStart, int itemCount) {
+            updateLoadingState();
+        }
+
+        @Override
+        public void onItemRangeRemoved(int positionStart, int itemCount) {
+            updateLoadingState();
+        }
+    };
     private static final List<Conversation.ConversationType> types = Arrays.asList(Conversation.ConversationType.Single,
             Conversation.ConversationType.Group,
             Conversation.ConversationType.Channel);
@@ -109,6 +140,8 @@ public class ConversationListFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.conversationlist_frament, container, false);
         recyclerView = view.findViewById(R.id.recyclerView);
+        skeletonView = view.findViewById(R.id.skeletonView);
+        emptyView = view.findViewById(R.id.emptyView);
         recyclerView.setEdgeEffectFactory(new GlassEdgeEffectFactory());
         init();
         return view;
@@ -132,6 +165,20 @@ public class ConversationListFragment extends Fragment {
         // recyclerView.addItemDecoration(itemDecor);
         recyclerView.setAdapter(adapter);
         ((SimpleItemAnimator) recyclerView.getItemAnimator()).setSupportsChangeAnimations(false);
+
+        adapter.registerAdapterDataObserver(loadingStateObserver);
+        conversationListViewModel.connectionStatusLiveData().observe(this, status -> {
+            // 进入「收取中」说明开始首次拉取，重新计时
+            if (status != null && status == ConnectionStatus.ConnectionStatusReceiveing) {
+                skeletonTimedOut = false;
+                skeletonHandler.removeCallbacks(skeletonTimeoutRunnable);
+                skeletonHandler.postDelayed(skeletonTimeoutRunnable, SKELETON_TIMEOUT_MS);
+            }
+            connectionStatus = status;
+            updateLoadingState();
+        });
+        skeletonHandler.postDelayed(skeletonTimeoutRunnable, SKELETON_TIMEOUT_MS);
+        updateLoadingState();
 
         conversationListViewModel.conversationInfoLiveData().observeForever(conversationInfoObserver);
         conversationListViewModel.conversationRemovedLiveData().observeForever(conversationRemovedObserver);
@@ -172,6 +219,24 @@ public class ConversationListFragment extends Fragment {
     }
 
     /**
+     * 列表为空、且正在连接或首次收取（还没收到过状态也算）时显示骨架屏；
+     * 已连接或未连接时列表仍为空就显示「暂无会话」。
+     */
+    private void updateLoadingState() {
+        if (skeletonView == null || emptyView == null || adapter == null) {
+            return;
+        }
+        List<ConversationInfo> infos = adapter.getConversationInfos();
+        boolean empty = infos == null || infos.isEmpty();
+        boolean loading = connectionStatus == null
+                || connectionStatus == ConnectionStatus.ConnectionStatusConnecting
+                || connectionStatus == ConnectionStatus.ConnectionStatusReceiveing;
+        boolean showSkeleton = empty && loading && !skeletonTimedOut;
+        skeletonView.setVisibility(showSkeleton ? View.VISIBLE : View.GONE);
+        emptyView.setVisibility(empty && !showSkeleton ? View.VISIBLE : View.GONE);
+    }
+
+    /**
      * 列表当前是否停在最顶部（第一条完整贴着顶边）。只有这种情况下才需要在
      * 有会话插到头部时把列表滚回去；用户已经往下翻了就不该打断。
      */
@@ -205,6 +270,10 @@ public class ConversationListFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        skeletonHandler.removeCallbacks(skeletonTimeoutRunnable);
+        if (adapter != null) {
+            adapter.unregisterAdapterDataObserver(loadingStateObserver);
+        }
         conversationListViewModel.conversationInfoLiveData().removeObserver(conversationInfoObserver);
         conversationListViewModel.conversationRemovedLiveData().removeObserver(conversationRemovedObserver);
         conversationListViewModel.conversationTopLiveData().removeObserver(conversationTopObserver);

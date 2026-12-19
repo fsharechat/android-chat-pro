@@ -122,6 +122,9 @@ public class MainActivity extends WfcBaseActivity implements ViewPager.OnPageCha
                 case ConnectionStatus.ConnectionStatusConnected:
                     statusText = "";
                     break;
+                case ConnectionStatus.ConnectionStatusReceiveing:
+                    statusText = "(正在加载中...)";
+                    break;
                 case ConnectionStatus.ConnectionStatusUnconnected:
                     statusText = "(未连接)";
                     break;

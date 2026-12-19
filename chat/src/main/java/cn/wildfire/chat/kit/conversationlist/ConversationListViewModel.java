@@ -67,6 +67,11 @@ public class ConversationListViewModel extends ViewModel implements OnReceiveMes
         ChatManager.Instance().addRemoveMessageListener(this);
         ChatManager.Instance().addGroupInfoUpdateListener(this);
         ChatManager.Instance().addClearMessageListener(this);
+        // 界面可能晚于连接状态事件创建（首次登录时连接已经开始），先取最近一次的状态作为初始值
+        Integer lastStatus = ChatManager.Instance().getLastConnectionStatus();
+        if (lastStatus != null) {
+            connectionStatusLiveData.setValue(lastStatus);
+        }
     }
 
     @Override

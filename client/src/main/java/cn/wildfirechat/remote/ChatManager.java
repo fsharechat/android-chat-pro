@@ -321,7 +321,18 @@ public class ChatManager {
      *
      * @param status 连接状态
      */
+    // 最近一次收到的连接状态；界面晚于状态事件创建时据此取初始值，还没收到过为 null
+    private volatile Integer lastConnectionStatus;
+
+    /**
+     * 最近一次收到的连接状态，还没收到过任何状态时返回 null。
+     */
+    public Integer getLastConnectionStatus() {
+        return lastConnectionStatus;
+    }
+
     private void onConnectionStatusChange(final int status) {
+        lastConnectionStatus = status;
         mainHandler.post(new Runnable() {
             @Override
             public void run() {

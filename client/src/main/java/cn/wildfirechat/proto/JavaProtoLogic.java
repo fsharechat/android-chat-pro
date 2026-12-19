@@ -1,4 +1,6 @@
 package cn.wildfirechat.proto;
+
+import cn.wildfirechat.client.ConnectionStatus;
 import android.content.Context;
 
 import com.comsince.github.logger.Log;
@@ -202,6 +204,7 @@ public class JavaProtoLogic {
     public static final String TAG = "mars.StnLogic";
 
     public static void onConnectionStatusChanged(int status) {
+        currentConnectionStatus = status;
         if(connectionStatusCallback != null) {
             connectionStatusCallback.onConnectionStatusChanged(status);
         }
@@ -338,8 +341,11 @@ public class JavaProtoLogic {
         protoService.disConnect(flag);
     }
 
+    // 最近一次通知出去的连接状态，供首次拉取结束时判断是否还处于「收取中」
+    private static volatile int currentConnectionStatus = ConnectionStatus.ConnectionStatusUnconnected;
+
     public static int getConnectionStatus(){
-        return 0;
+        return currentConnectionStatus;
     }
 
     public static void sendMessage(ProtoMessage msg, int expireDuration, JavaProtoLogic.ISendMessageCallback callback){

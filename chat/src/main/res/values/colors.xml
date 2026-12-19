@@ -130,4 +130,8 @@
     <color name="conv_list_title">#000000</color>
     <color name="conv_list_preview">#999999</color>
     <color name="conv_list_time">#B2B2B2</color>
+    <!-- 首次登录会话列表骨架屏：占位底色与扫光高光 -->
+    <!-- 浅色模式下 ember_surface_hi 与背景太接近，改用正文色叠加 13% 透明度 -->
+    <color name="skeleton_base">#212A1714</color>
+    <color name="skeleton_shine">#73FFFFFF</color>
 </resources>

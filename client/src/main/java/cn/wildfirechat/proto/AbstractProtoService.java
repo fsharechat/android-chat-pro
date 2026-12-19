@@ -66,6 +66,7 @@ import cn.wildfirechat.proto.upload.UploadProgressPercentHandler;
 
 import static cn.wildfirechat.client.ConnectionStatus.ConnectionStatusConnected;
 import static cn.wildfirechat.client.ConnectionStatus.ConnectionStatusConnecting;
+import static cn.wildfirechat.client.ConnectionStatus.ConnectionStatusReceiveing;
 import static cn.wildfirechat.client.ConnectionStatus.ConnectionStatusUnconnected;
 import static cn.wildfirechat.message.core.MessageContentType.ContentType_Call_Accept;
 import static cn.wildfirechat.message.core.MessageContentType.ContentType_Call_Accept_T;
@@ -206,7 +207,26 @@ public abstract class AbstractProtoService implements PushMessageCallback {
     /**
      * 收到 CONNECT_ACK。accepted 为 false 时服务端会主动关闭连接，由 receiveException 走重连逻辑。
      */
+    /**
+     * 首次拉取的第一批结果已处理（或失败、超时）：仍处于「收取中」才恢复为已连接；
+     * 期间断线的话状态已经是连接中 / 未连接，不能覆盖。
+     */
+    public void onInitialPullFinished() {
+        if (JavaProtoLogic.getConnectionStatus() == ConnectionStatusReceiveing) {
+            JavaProtoLogic.onConnectionStatusChanged(ConnectionStatusConnected);
+        }
+    }
+
     public void onConnectAck(boolean accepted) {
+        onConnectAck(accepted, false);
+    }
+
+    /**
+     * @param initialPull 本地没有消息游标（首次登录、切换账号、进程重启后），接下来要拉取首屏：
+     *                    直接置为「收取中」而不是先置为已连接，避免标题和会话列表在两个状态之间闪一下；
+     *                    拉取结束后由 {@link #onInitialPullFinished()} 恢复为已连接
+     */
+    public void onConnectAck(boolean accepted, boolean initialPull) {
         cancelConnectAckTimeoutTimer();
         if(!accepted){
             log.e("connect ack refused");
@@ -214,7 +234,7 @@ public abstract class AbstractProtoService implements PushMessageCallback {
         }
         log.i("comsince connect ack accepted");
         reconnectNum = 0;
-        JavaProtoLogic.onConnectionStatusChanged(ConnectionStatusConnected);
+        JavaProtoLogic.onConnectionStatusChanged(initialPull ? ConnectionStatusReceiveing : ConnectionStatusConnected);
         cancelHeartbeatTimeoutTimer();
         sendHeartbeat(heartbeatManager.currentHeartInterval());
         refreshMyUserInfo();
