@@ -2,6 +2,7 @@
 
     <!-- 深色主题：蓝黑基调，无浅色状态栏标志 -->
     <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:colorControlHighlight">@color/press_fill</item>
         <item name="colorControlHighlight">@color/press_fill</item>
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>

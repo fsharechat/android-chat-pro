@@ -4,6 +4,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -30,9 +31,20 @@ public class AboutActivity extends WfcBaseActivity {
         return R.layout.activity_about;
     }
 
+    /** 卡片里的行按压高亮是矩形，按卡片圆角裁切，首尾两行按下时不画出卡片圆角 */
+    private static void clipCardsToOutline(ViewGroup content) {
+        for (int i = 0; i < content.getChildCount(); i++) {
+            View child = content.getChildAt(i);
+            if ("about_card".equals(child.getTag())) {
+                child.setClipToOutline(true);
+            }
+        }
+    }
+
     @Override
     protected void afterViews() {
         TextView version = findViewById(R.id.about_version);
+        clipCardsToOutline((ViewGroup) version.getParent());
         version.setText("v" + BuildConfig.VERSION_NAME);
         version.setOnLongClickListener(v -> copy(R.string.about_version,
                 BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")"));
