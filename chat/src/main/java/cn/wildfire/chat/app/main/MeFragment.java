@@ -32,6 +32,8 @@ import cn.wildfirechat.model.UserInfo;
 
 public class MeFragment extends Fragment {
 
+    @Bind(R.id.optionCardLayout)
+    View optionCardLayout;
     @Bind(R.id.meLinearLayout)
     LinearLayout meLinearLayout;
     @Bind(R.id.portraitImageView)
@@ -71,6 +73,8 @@ public class MeFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.main_fragment_me, container, false);
         ButterKnife.bind(this, view);
+        // 选项行的按压波纹是矩形，按卡片圆角裁切，首尾两行按下时不画出卡片圆角
+        optionCardLayout.setClipToOutline(true);
         setupHeroCard(view);
         init();
         return view;

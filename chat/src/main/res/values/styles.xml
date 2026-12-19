@@ -2,6 +2,7 @@
 
     <!-- Base application theme. -->
     <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorControlHighlight">@color/press_fill</item>
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
@@ -77,6 +78,7 @@
         这些靠主题属性取色的控件在浅色模式下取到深色配色（未选中圆环几乎不可见等）。
         这里显式指定控件色，跟随本项目的 token（values/colors.xml 与 values-night/colors.xml 会自动适配深浅色）。-->
     <style name="FshareDialog" parent="Theme.AppCompat.DayNight.Dialog">
+        <item name="colorControlHighlight">@color/press_fill</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowIsFloating">true</item>
@@ -92,6 +94,7 @@
         会把菜单卡片强行撑宽，并且让实际窗口宽度与代码测量出的宽度不一致，
         进而导致按测量值算出来的水平位置也是错的。-->
     <style name="FshareContextMenu" parent="Theme.AppCompat.DayNight.Dialog">
+        <item name="colorControlHighlight">@color/press_fill</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowIsFloating">true</item>
@@ -106,6 +109,7 @@
 
     <!--底部弹出菜单：让 material 的 BottomSheetDialog 容器透明，圆角交给 bg_dialog_sheet-->
     <style name="FshareBottomSheetDialog" parent="Theme.Design.Light.BottomSheetDialog">
+        <item name="colorControlHighlight">@color/press_fill</item>
         <item name="bottomSheetStyle">@style/FshareBottomSheetStyle</item>
         <item name="android:backgroundDimEnabled">true</item>
         <item name="colorAccent">@color/cobalt</item>

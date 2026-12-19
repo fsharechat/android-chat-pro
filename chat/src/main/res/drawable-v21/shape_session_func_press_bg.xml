@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="@color/gray">
-    <item android:drawable="@color/white" />
-</ripple>
+<!-- 「+」面板功能按钮按下：方块底色换成主题色按压色 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/ext_panel_tile_pressed_bg" />
+    <corners android:radius="16dp" />
+</shape>

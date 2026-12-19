@@ -113,7 +113,11 @@
 
     <!--消息扩展面板（＋号面板）-->
     <color name="ext_panel_tile_bg">@color/ember_surface</color>
-    <color name="ext_panel_tile_pressed_bg">@color/ember_surface_hi</color>
+    <!-- 统一按压色：主题金（ember_gold #FFC56B）14% 透明度，与 iOS 一致 -->
+    <color name="press_fill">#24FFC56B</color>
+    <!-- 按压色叠在深色卡片 #1B1311 上的不透明结果 -->
+    <color name="press_fill_on_surface">#3A2B1F</color>
+    <color name="ext_panel_tile_pressed_bg">@color/press_fill_on_surface</color>
     <color name="ext_panel_icon_tint">@color/ember_orange</color>
     <color name="ext_panel_title_text">@color/mist</color>
     <color name="voice_pill_bg">@color/ember_surface_hi</color>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ember 列表行：直接铺在 canvas 上，按下为 surfaceHi 涟漪（不用卡片色） -->
+<!-- Ember 列表行：直接铺在 canvas 上，按下为主题色（press_fill）涟漪 -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="@color/ember_surface_hi">
+    android:color="@color/press_fill">
     <item android:drawable="@color/ember_canvas" />
 </ripple>

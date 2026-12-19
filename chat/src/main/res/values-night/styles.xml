@@ -2,6 +2,7 @@
 
     <!-- 深色主题：蓝黑基调，无浅色状态栏标志 -->
     <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorControlHighlight">@color/press_fill</item>
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
@@ -19,6 +20,7 @@
     <!--material 1.0.0 没有 DayNight 版本的 BottomSheetDialog 父主题，浅色版用的是
         Theme.Design.Light.BottomSheetDialog，这里用 values-night 覆盖为非 Light 版本。-->
     <style name="FshareBottomSheetDialog" parent="Theme.Design.BottomSheetDialog">
+        <item name="colorControlHighlight">@color/press_fill</item>
         <item name="bottomSheetStyle">@style/FshareBottomSheetStyle</item>
         <item name="android:backgroundDimEnabled">true</item>
         <item name="colorAccent">@color/cobalt</item>
