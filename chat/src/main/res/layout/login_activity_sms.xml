@@ -13,9 +13,18 @@
         android:layout_width="match_parent"
         android:layout_height="380dp" />
 
-    <LinearLayout
+    <!-- 键盘弹出时窗口缩小（adjustResize），内容可滚动，保证输入框和登录按钮不被遮挡 -->
+    <ScrollView
+        android:id="@+id/loginScrollView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="vertical">
 
         <!-- WfcBaseActivity 需要 toolbar；登录页不显示顶栏 -->
@@ -52,18 +61,20 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
+        <!-- 上下等权重留白：表单在屏幕上垂直居中；键盘弹出时留白收缩 -->
         <Space
             android:layout_width="match_parent"
             android:layout_height="0dp"
+            android:minHeight="24dp"
             android:layout_weight="1" />
 
         <LinearLayout
+            android:id="@+id/loginFormLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingLeft="24dp"
-            android:paddingRight="24dp"
-            android:paddingBottom="72dp">
+            android:paddingRight="24dp">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -152,5 +163,12 @@
                 android:textSize="@dimen/ember_text_button"
                 android:textStyle="bold" />
         </LinearLayout>
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:minHeight="24dp"
+            android:layout_weight="1" />
     </LinearLayout>
+    </ScrollView>
 </FrameLayout>

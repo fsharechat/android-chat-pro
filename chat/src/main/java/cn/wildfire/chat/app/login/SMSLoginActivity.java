@@ -7,6 +7,7 @@ import android.os.CountDownTimer;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.widget.Button;
+import android.widget.ScrollView;
 import android.widget.EditText;
 import android.widget.Toast;
 
@@ -36,6 +37,8 @@ public class SMSLoginActivity extends WfcBaseActivity {
     EditText authCodeEditText;
     @Bind(R.id.requestAuthCodeButton)
     Button requestAuthCodeButton;
+    @Bind(R.id.loginScrollView)
+    ScrollView loginScrollView;
 
     private String phoneNumber;
     private CountDownTimer authCodeCountDownTimer;
@@ -86,6 +89,25 @@ public class SMSLoginActivity extends WfcBaseActivity {
             flags &= ~android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
         }
         decor.setSystemUiVisibility(flags);
+
+        // 键盘弹出（窗口变矮）时，滚动到能看见登录按钮，验证码框和登录按钮都不被遮挡
+        loginScrollView.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            boolean shrunk = oldBottom != 0 && bottom - top < oldBottom - oldTop;
+            if (shrunk && (phoneNumberEditText.hasFocus() || authCodeEditText.hasFocus())) {
+                loginScrollView.post(this::scrollLoginButtonIntoView);
+            }
+        });
+    }
+
+    private void scrollLoginButtonIntoView() {
+        android.graphics.Rect rect = new android.graphics.Rect();
+        loginButton.getDrawingRect(rect);
+        loginScrollView.offsetDescendantRectToMyCoords(loginButton, rect);
+        int margin = (int) (16 * getResources().getDisplayMetrics().density);
+        int target = rect.bottom + margin - loginScrollView.getHeight();
+        if (target > loginScrollView.getScrollY()) {
+            loginScrollView.smoothScrollTo(0, target);
+        }
     }
 
     @OnClick(R.id.loginButton)

@@ -191,7 +191,8 @@
             android:label="选取会话" />
         <activity
             android:name="cn.wildfire.chat.app.login.SMSLoginActivity"
-            android:label="登录" />
+            android:label="登录"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
         <activity
             android:name="cn.wildfire.chat.kit.channel.ChannelListActivity"
             android:label="频道列表" />

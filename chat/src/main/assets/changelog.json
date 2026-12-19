@@ -1,5 +1,16 @@
 [
   {
+    "versionName": "2.0.39",
+    "versionCode": 20039,
+    "date": "2026-12-19",
+    "changes": [
+      {
+        "type": "fix",
+        "content": "登录页输入框在屏幕上垂直居中；输入法弹出时页面自动上移，验证码输入框和登录按钮不再被遮挡。"
+      }
+    ]
+  },
+  {
     "versionName": "2.0.38",
     "versionCode": 20038,
     "date": "2026-12-19",
