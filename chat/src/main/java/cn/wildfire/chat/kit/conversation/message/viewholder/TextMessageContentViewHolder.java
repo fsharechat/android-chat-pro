@@ -5,11 +5,15 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.ComponentName;
+import android.content.Intent;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.text.TextUtils;
 import android.view.View;
+import android.widget.ImageView;
+import android.widget.Toast;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
@@ -25,9 +29,14 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.io.File;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+
+import com.bumptech.glide.load.resource.bitmap.CenterCrop;
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
 
 import butterknife.Bind;
 import butterknife.OnClick;
@@ -36,7 +45,13 @@ import cn.wildfire.chat.kit.annotation.MessageContentType;
 import cn.wildfire.chat.kit.annotation.MessageContextMenuItem;
 import cn.wildfire.chat.kit.annotation.ReceiveLayoutRes;
 import cn.wildfire.chat.kit.annotation.SendLayoutRes;
+import cn.wildfire.chat.app.third.location.ui.activity.ShowLocationActivity;
+import cn.wildfire.chat.kit.GlideApp;
+import cn.wildfire.chat.kit.conversation.ConversationActivity;
+import cn.wildfire.chat.kit.conversation.ConversationMessageAdapter;
 import cn.wildfire.chat.kit.conversation.TextPreviewActivity;
+import cn.wildfire.chat.kit.preview.MMPreviewActivity;
+import cn.wildfire.chat.kit.utils.FileUtils;
 import cn.wildfire.chat.kit.conversation.message.TextSelectionOverlay;
 import cn.wildfire.chat.kit.conversation.message.model.UiMessage;
 import cn.wildfire.chat.kit.third.utils.UIUtils;
@@ -44,7 +59,12 @@ import cn.wildfire.chat.kit.widget.dialog.FshareContextMenu;
 import cn.wildfirechat.chat.R;
 import cn.wildfirechat.message.Message;
 import cn.wildfirechat.message.MessageContent;
+import cn.wildfirechat.message.FileMessageContent;
+import cn.wildfirechat.message.ImageMessageContent;
+import cn.wildfirechat.message.LocationMessageContent;
 import cn.wildfirechat.message.QuoteInfo;
+import cn.wildfirechat.message.SoundMessageContent;
+import cn.wildfirechat.message.VideoMessageContent;
 import cn.wildfirechat.message.notification.RecallMessageContent;
 import cn.wildfirechat.remote.ChatManager;
 import cn.wildfirechat.message.TextMessageContent;
@@ -65,8 +85,20 @@ public class TextMessageContentViewHolder extends NormalMessageContentViewHolder
     @Bind(R.id.progressBar)
     ProgressBar progressBar;
 
+    @Bind(R.id.quoteLayout)
+    View quoteLayout;
+
     @Bind(R.id.quoteTextView)
     TextView quoteTextView;
+
+    @Bind(R.id.quoteThumbLayout)
+    View quoteThumbLayout;
+
+    @Bind(R.id.quoteThumbImageView)
+    ImageView quoteThumbImageView;
+
+    @Bind(R.id.quotePlayImageView)
+    ImageView quotePlayImageView;
 
     // 超过阈值的消息默认折叠为纯文本摘要，点「查看全文」进入全文页（TextPreviewActivity）
     // 渲染完整 Markdown，与 iOS 一致
@@ -95,7 +127,7 @@ public class TextMessageContentViewHolder extends NormalMessageContentViewHolder
         textMaxWidth = Math.min(UIUtils.dip2Px(340), UIUtils.getDisplayWidth() - reservedWidth) - UIUtils.dip2Px(32);
         contentTextView.setMaxWidth(textMaxWidth);
         // 引用块最宽与气泡一致（气泡 = 文字最大宽度 + 左右 padding 32dp）
-        quoteTextView.setMaxWidth(textMaxWidth + UIUtils.dip2Px(32));
+        quoteTextView.setMaxWidth(textMaxWidth);
         markwon = Markwon.builder(activity)
                 // 聊天里粘贴的多行文本只有单个 \n，CommonMark 会当软换行渲染成空格，这里保留为换行
                 .usePlugin(SoftBreakAddsNewLinePlugin.create())
@@ -245,39 +277,159 @@ public class TextMessageContentViewHolder extends NormalMessageContentViewHolder
 
     private void bindQuote(QuoteInfo quoteInfo, boolean streaming) {
         if (quoteInfo == null || streaming) {
-            quoteTextView.setVisibility(View.GONE);
+            quoteLayout.setVisibility(View.GONE);
             return;
         }
-        quoteTextView.setVisibility(View.VISIBLE);
+        quoteLayout.setVisibility(View.VISIBLE);
         quoteTextView.setText(quoteInfo.userDisplayName + ": " + quoteInfo.digest);
+
+        // 原消息是图片 / 视频且在本地时，右侧显示缩略图
+        Message original = quotedOriginal(quoteInfo);
+        MessageContent content = original != null ? original.content : null;
+        if (content instanceof ImageMessageContent) {
+            ImageMessageContent image = (ImageMessageContent) content;
+            Object source = !TextUtils.isEmpty(image.localPath) ? image.localPath
+                    : !TextUtils.isEmpty(image.remoteUrl) ? image.remoteUrl : image.getThumbnail();
+            showQuoteThumb(source, false);
+        } else if (content instanceof VideoMessageContent && ((VideoMessageContent) content).getThumbnail() != null) {
+            showQuoteThumb(((VideoMessageContent) content).getThumbnail(), true);
+        } else {
+            quoteThumbLayout.setVisibility(View.GONE);
+            GlideApp.with(context).clear(quoteThumbImageView);
+        }
+    }
+
+    private void showQuoteThumb(Object source, boolean video) {
+        if (source == null) {
+            quoteThumbLayout.setVisibility(View.GONE);
+            return;
+        }
+        quoteThumbLayout.setVisibility(View.VISIBLE);
+        quotePlayImageView.setVisibility(video ? View.VISIBLE : View.GONE);
+        GlideApp.with(context)
+                .load(source)
+                .transforms(new CenterCrop(), new RoundedCorners(UIUtils.dip2Px(4)))
+                .into(quoteThumbImageView);
     }
 
     /**
-     * 点引用块：进入全文页查看被引用的内容。原消息还在本地且是文本时显示全文（摘要最多 100 字），
-     * 否则显示引用时存下的摘要
+     * 被引用的原消息：本地库里有、属于当前会话且没被撤回时返回
      */
-    @OnClick(R.id.quoteTextView)
+    private Message quotedOriginal(QuoteInfo quoteInfo) {
+        if (quoteInfo == null || quoteInfo.messageUid == 0) {
+            return null;
+        }
+        Message original = ChatManager.Instance().getMessageByUid(quoteInfo.messageUid);
+        if (original == null || original.messageId <= 0 || original.conversation == null
+                || !original.conversation.equals(message.message.conversation)
+                || original.content instanceof RecallMessageContent) {
+            return null;
+        }
+        return original;
+    }
+
+    /**
+     * 点引用块，按原消息类型打开：图片 / 视频进预览，语音直接播放，文件已下载就打开、
+     * 没下载就定位到原消息（在那里下载能看到进度），位置打开地图，文字进全文页（可「定位到聊天位置」）。
+     * 原消息不在本地时进全文页查看引用时存下的摘要
+     */
+    @OnClick(R.id.quoteLayout)
     public void onQuoteClick(View view) {
         QuoteInfo quoteInfo = ((TextMessageContent) message.message.content).getQuoteInfo();
         if (quoteInfo == null) {
             return;
         }
-        String text = quoteInfo.digest;
-        Message original = ChatManager.Instance().getMessageByUid(quoteInfo.messageUid);
-        // 原消息在本地、属于当前会话且没被撤回时，全文页显示「定位到聊天位置」
-        boolean locatable = original != null && original.messageId > 0
-                && original.conversation != null && original.conversation.equals(message.message.conversation)
-                && !(original.content instanceof RecallMessageContent);
-        if (locatable && original.content instanceof TextMessageContent) {
-            String full = ((TextMessageContent) original.content).getContent();
-            if (!TextUtils.isEmpty(full)) {
-                text = full;
+        Message original = quotedOriginal(quoteInfo);
+        if (original == null) {
+            TextPreviewActivity.start(context, quoteInfo.digest);
+            return;
+        }
+        MessageContent content = original.content;
+        if (content instanceof ImageMessageContent || content instanceof VideoMessageContent) {
+            previewQuotedMedia(original);
+        } else if (content instanceof SoundMessageContent) {
+            playQuotedAudio(original);
+        } else if (content instanceof FileMessageContent) {
+            openQuotedFile(original);
+        } else if (content instanceof LocationMessageContent) {
+            // 与点位置消息气泡一致（LocationMessageContentViewHolder）
+            LocationMessageContent location = (LocationMessageContent) content;
+            Intent intent = new Intent(context, ShowLocationActivity.class);
+            intent.putExtra("Lat", location.getLocation().getLatitude());
+            intent.putExtra("Long", location.getLocation().getLongitude());
+            intent.putExtra("title", location.getTitle());
+            context.startActivity(intent);
+        } else {
+            String text = quoteInfo.digest;
+            if (content instanceof TextMessageContent) {
+                String full = ((TextMessageContent) content).getContent();
+                if (!TextUtils.isEmpty(full)) {
+                    text = full;
+                }
+            }
+            TextPreviewActivity.start(context, text, message.message.conversation, original.messageId);
+        }
+    }
+
+    /** 列表里已加载的原消息（语音播放动画、下载状态挂在它上面），没加载时新建一个 */
+    private UiMessage findLoaded(Message original) {
+        for (UiMessage ui : ((ConversationMessageAdapter) adapter).getMessages()) {
+            if (ui.message.messageId == original.messageId) {
+                return ui;
             }
         }
-        if (locatable) {
-            TextPreviewActivity.start(context, text, message.message.conversation, original.messageId);
+        return new UiMessage(original);
+    }
+
+    /** 与点图片 / 视频气泡一致：在会话已加载的图片和视频里左右滑动，原消息没加载时只预览它一个 */
+    private void previewQuotedMedia(Message original) {
+        List<UiMessage> mmMessages = new ArrayList<>();
+        int current = -1;
+        for (UiMessage ui : ((ConversationMessageAdapter) adapter).getMessages()) {
+            int type = ui.message.content.getType();
+            if (type == cn.wildfirechat.message.core.MessageContentType.ContentType_Image
+                    || type == cn.wildfirechat.message.core.MessageContentType.ContentType_Video) {
+                if (ui.message.messageId == original.messageId) {
+                    current = mmMessages.size();
+                }
+                mmMessages.add(ui);
+            }
+        }
+        if (current < 0) {
+            mmMessages.clear();
+            mmMessages.add(new UiMessage(original));
+            current = 0;
+        }
+        MMPreviewActivity.startActivity(context, mmMessages, current);
+    }
+
+    private void playQuotedAudio(Message original) {
+        UiMessage ui = findLoaded(original);
+        File file = conversationViewModel.mediaMessageContentFile(ui);
+        if (file == null) {
+            return;
+        }
+        if (file.exists()) {
+            conversationViewModel.playAudioMessage(ui);
+        } else if (!ui.isDownloading) {
+            conversationViewModel.downloadMedia(ui, file);
+            Toast.makeText(context, "语音下载中，请稍后再点", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void openQuotedFile(Message original) {
+        UiMessage ui = findLoaded(original);
+        File file = conversationViewModel.mediaMessageContentFile(ui);
+        if (file != null && file.exists()) {
+            Intent intent = FileUtils.getViewIntent(context, file);
+            ComponentName cn = intent.resolveActivity(context.getPackageManager());
+            if (cn == null) {
+                Toast.makeText(context, "找不到能打开此文件的应用", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            context.startActivity(intent);
         } else {
-            TextPreviewActivity.start(context, text);
+            context.startActivity(ConversationActivity.buildConversationIntent(context, message.message.conversation, null, original.messageId));
         }
     }
 

@@ -45,22 +45,53 @@
             android:visibility="gone" />
     </LinearLayout>
 
-    <!-- 引用块：点击查看被引用的完整内容 -->
-    <TextView
-        android:id="@+id/quoteTextView"
+    <!-- 引用块：点击查看被引用的内容；原消息是图片 / 视频且在本地时右侧显示缩略图 -->
+    <LinearLayout
+        android:id="@+id/quoteLayout"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:background="@drawable/shape_quote_block"
         android:clickable="true"
-        android:ellipsize="end"
         android:focusable="true"
-        android:maxLines="2"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:paddingLeft="10dp"
         android:paddingTop="6dp"
         android:paddingRight="10dp"
         android:paddingBottom="6dp"
-        android:textColor="@color/quote_block_text"
-        android:textSize="13sp"
-        android:visibility="gone" />
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/quoteTextView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:duplicateParentState="true"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/quote_block_text"
+            android:textSize="13sp" />
+
+        <FrameLayout
+            android:id="@+id/quoteThumbLayout"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="8dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/quoteThumbImageView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop" />
+
+            <ImageView
+                android:id="@+id/quotePlayImageView"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_gravity="center"
+                android:src="@mipmap/img_video_play_session"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
 </LinearLayout>
