@@ -130,6 +130,9 @@
     <color name="ext_panel_title_text">@color/mist</color>
     <color name="voice_pill_bg">@color/ember_surface_hi</color>
     <color name="voice_pill_text">@color/ember_secondary</color>
+    <!-- 消息引用：气泡下方的引用块、输入框上方的引用条 -->
+    <color name="quote_block_bg">@color/ember_surface_hi</color>
+    <color name="quote_block_text">@color/ember_secondary</color>
 
     <!-- 会话列表：标题近黑常规体，预览中灰，时间/免打扰浅灰（参考微信层次） -->
     <color name="conv_list_title">#000000</color>

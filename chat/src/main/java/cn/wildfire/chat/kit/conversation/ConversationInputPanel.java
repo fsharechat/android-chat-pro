@@ -17,6 +17,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -45,6 +46,7 @@ import cn.wildfire.chat.kit.widget.InputAwareLayout;
 import cn.wildfire.chat.kit.widget.KeyboardHeightFrameLayout;
 import cn.wildfire.chat.kit.widget.ViewPagerFixed;
 import cn.wildfirechat.chat.R;
+import cn.wildfirechat.message.QuoteInfo;
 import cn.wildfirechat.message.TextMessageContent;
 import cn.wildfirechat.message.TypingMessageContent;
 import cn.wildfirechat.model.Conversation;
@@ -66,6 +68,10 @@ public class ConversationInputPanel extends FrameLayout implements IEmotionSelec
     ImageView extImageView;
     @Bind(R.id.sendButton)
     ImageView sendButton;
+    @Bind(R.id.quoteBarLayout)
+    View quoteBarLayout;
+    @Bind(R.id.quoteBarTextView)
+    TextView quoteBarTextView;
 
     @Bind(R.id.emotionContainerFrameLayout)
     KeyboardHeightFrameLayout emotionContainerFrameLayout;
@@ -93,6 +99,8 @@ public class ConversationInputPanel extends FrameLayout implements IEmotionSelec
     private cn.wildfire.chat.kit.widget.GlassBackdropRenderer backdrop;
     private View plusView, capsule;
     private boolean restoringDraft;
+    // 待发送的引用，随下一条文字一起发出
+    private QuoteInfo quoteInfo;
 
     private long lastTypingTime;
     private String draftString;
@@ -134,6 +142,8 @@ public class ConversationInputPanel extends FrameLayout implements IEmotionSelec
         this.conversation = conversation;
         this.extension.bind(conversationViewModel, conversation);
 
+        // 换会话时引用作废，避免带到别的会话
+        clearQuote();
         setDraft();
     }
 
@@ -307,6 +317,26 @@ public class ConversationInputPanel extends FrameLayout implements IEmotionSelec
         rootLinearLayout.showSoftkey(editText);
     }
 
+    /** 显示引用条并弹出键盘，下一条文字会带上这条引用 */
+    public void setQuote(QuoteInfo quoteInfo) {
+        this.quoteInfo = quoteInfo;
+        quoteBarTextView.setText(quoteInfo.userDisplayName + ": " + quoteInfo.digest);
+        quoteBarLayout.setVisibility(View.VISIBLE);
+        showKeyboard();
+    }
+
+    public void clearQuote() {
+        quoteInfo = null;
+        if (quoteBarLayout != null) {
+            quoteBarLayout.setVisibility(View.GONE);
+        }
+    }
+
+    @OnClick(R.id.quoteBarCloseImageView)
+    void onQuoteCloseClick() {
+        clearQuote();
+    }
+
     @OnClick(R.id.sendButton)
     void sendMessage() {
         Editable content = editText.getText();
@@ -334,6 +364,10 @@ public class ConversationInputPanel extends FrameLayout implements IEmotionSelec
                     txtContent.mentionedTargets = mentionedIds;
                 }
             }
+        }
+        if (quoteInfo != null) {
+            txtContent.setQuoteInfo(quoteInfo);
+            clearQuote();
         }
         conversationViewModel.sendTextMsg(txtContent);
         editText.setText("");

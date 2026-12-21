@@ -3,10 +3,13 @@ package cn.wildfire.chat.kit.conversation;
 import android.content.Context;
 import android.content.Intent;
 import android.text.method.LinkMovementMethod;
+import android.view.View;
 import android.widget.TextView;
 
 import butterknife.Bind;
 import cn.wildfire.chat.kit.WfcBaseActivity;
+import cn.wildfire.chat.kit.third.utils.UIUtils;
+import cn.wildfirechat.model.Conversation;
 import cn.wildfirechat.chat.R;
 import io.noties.markwon.Markwon;
 import io.noties.markwon.SoftBreakAddsNewLinePlugin;
@@ -19,13 +22,29 @@ import io.noties.markwon.ext.tables.TablePlugin;
  */
 public class TextPreviewActivity extends WfcBaseActivity {
     private static final String EXTRA_TEXT = "text";
+    private static final String EXTRA_CONVERSATION = "conversation";
+    private static final String EXTRA_FOCUS_MESSAGE_ID = "focusMessageId";
 
     @Bind(R.id.contentTextView)
     TextView contentTextView;
 
+    @Bind(R.id.locateTextView)
+    TextView locateTextView;
+
     public static void start(Context context, String text) {
+        start(context, text, null, -1);
+    }
+
+    /**
+     * 从引用进入：focusMessageId > 0 时显示「定位到聊天位置」，点击回到会话并定位到这条消息
+     */
+    public static void start(Context context, String text, Conversation conversation, long focusMessageId) {
         Intent intent = new Intent(context, TextPreviewActivity.class);
         intent.putExtra(EXTRA_TEXT, text);
+        if (conversation != null && focusMessageId > 0) {
+            intent.putExtra(EXTRA_CONVERSATION, conversation);
+            intent.putExtra(EXTRA_FOCUS_MESSAGE_ID, focusMessageId);
+        }
         context.startActivity(intent);
     }
 
@@ -49,5 +68,20 @@ public class TextPreviewActivity extends WfcBaseActivity {
         // ArrowKeyMovementMethod，换回后链接可点，长按选字仍由 TextView 的 Editor 处理
         contentTextView.setTextIsSelectable(true);
         contentTextView.setMovementMethod(LinkMovementMethod.getInstance());
+
+        Conversation conversation = getIntent().getParcelableExtra(EXTRA_CONVERSATION);
+        long focusMessageId = getIntent().getLongExtra(EXTRA_FOCUS_MESSAGE_ID, -1);
+        if (conversation != null && focusMessageId > 0) {
+            locateTextView.setVisibility(View.VISIBLE);
+            // 正文底部留出按钮的位置，滚到底时最后几行不被挡住
+            contentTextView.setPadding(contentTextView.getPaddingLeft(), contentTextView.getPaddingTop(),
+                    contentTextView.getPaddingRight(), contentTextView.getPaddingBottom() + UIUtils.dip2Px(72));
+            locateTextView.setOnClickListener(v -> {
+                // ConversationActivity 是 singleTask：走 onNewIntent，按 toFocusMessageId
+                // 加载原消息前后的消息、滚过去并高亮（与搜索结果跳转同一套逻辑）
+                startActivity(ConversationActivity.buildConversationIntent(this, conversation, null, focusMessageId));
+                finish();
+            });
+        }
     }
 }

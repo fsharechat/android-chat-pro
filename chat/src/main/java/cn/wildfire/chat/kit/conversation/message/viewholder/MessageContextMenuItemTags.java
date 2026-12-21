@@ -9,4 +9,5 @@ public interface MessageContextMenuItemTags {
     String TAG_SAVE = "save";
     String TAG_TRANSCRIBE = "transcribe";
     String TAG_HIDE_TRANSCRIPT = "hideTranscript";
+    String TAG_QUOTE = "quote";
 }

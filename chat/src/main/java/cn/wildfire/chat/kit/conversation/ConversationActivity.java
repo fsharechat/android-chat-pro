@@ -49,6 +49,8 @@ import cn.wildfire.chat.kit.widget.InputAwareLayout;
 import cn.wildfire.chat.kit.widget.KeyboardAwareLinearLayout;
 import cn.wildfirechat.chat.R;
 import cn.wildfirechat.message.Message;
+import cn.wildfirechat.message.QuoteInfo;
+import cn.wildfire.chat.kit.group.GroupViewModel;
 import cn.wildfirechat.message.MessageContent;
 import cn.wildfirechat.message.TextMessageContent;
 import cn.wildfirechat.message.TypingMessageContent;
@@ -626,6 +628,23 @@ public class ConversationActivity extends WfcBaseActivity implements
         Intent intent = new Intent(this, UserInfoActivity.class);
         intent.putExtra("userInfo", userInfo);
         startActivity(intent);
+    }
+
+    /**
+     * 长按菜单「引用」：在输入框上方显示引用条，发送下一条文字时带上
+     */
+    public void quoteMessage(Message message) {
+        String name;
+        if (conversation.type == Conversation.ConversationType.Group) {
+            GroupViewModel groupViewModel = ViewModelProviders.of(this).get(GroupViewModel.class);
+            name = groupViewModel.getGroupMemberDisplayName(conversation.target, message.sender);
+        } else {
+            name = userViewModel.getUserDisplayName(message.sender);
+        }
+        QuoteInfo quoteInfo = QuoteInfo.from(message, name);
+        if (quoteInfo != null) {
+            inputPanel.setQuote(quoteInfo);
+        }
     }
 
     @Override

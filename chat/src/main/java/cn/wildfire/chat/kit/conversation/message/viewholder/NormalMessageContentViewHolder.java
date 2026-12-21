@@ -33,6 +33,7 @@ import cn.wildfire.chat.kit.widget.dialog.FshareDialog;
 import cn.wildfirechat.chat.R;
 import cn.wildfirechat.message.Message;
 import cn.wildfirechat.message.MessageContent;
+import cn.wildfirechat.message.QuoteInfo;
 import cn.wildfirechat.message.core.MessageDirection;
 import cn.wildfirechat.message.core.MessageStatus;
 import cn.wildfirechat.message.notification.NotificationMessageContent;
@@ -126,12 +127,12 @@ public abstract class NormalMessageContentViewHolder extends MessageContentViewH
     }
 
 
-    @MessageContextMenuItem(tag = MessageContextMenuItemTags.TAG_RECALL, title = "撤回", icon = R.drawable.ic_menu_recall, priority = 10)
+    @MessageContextMenuItem(tag = MessageContextMenuItemTags.TAG_RECALL, title = "撤回", icon = R.drawable.ic_menu_recall, priority = 20)
     public void recall(View itemView, UiMessage message) {
         conversationViewModel.recallMessage(message.message);
     }
 
-    @MessageContextMenuItem(tag = MessageContextMenuItemTags.TAG_DELETE, title = "删除", icon = R.drawable.ic_menu_trash, destructive = true, confirm = true, confirmPrompt = "确认删除此消息", priority = 11)
+    @MessageContextMenuItem(tag = MessageContextMenuItemTags.TAG_DELETE, title = "删除", icon = R.drawable.ic_menu_trash, destructive = true, confirm = true, confirmPrompt = "确认删除此消息", priority = 21)
     public void removeMessage(View itemView, UiMessage message) {
         conversationViewModel.deleteMessage(message.message);
     }
@@ -141,6 +142,13 @@ public abstract class NormalMessageContentViewHolder extends MessageContentViewH
         Intent intent = new Intent(context, ForwardActivity.class);
         intent.putExtra("message", message.message);
         context.startActivity(intent);
+    }
+
+    @MessageContextMenuItem(tag = MessageContextMenuItemTags.TAG_QUOTE, title = "引用", icon = R.drawable.ic_menu_quote, priority = 1)
+    public void quoteMessage(View itemView, UiMessage message) {
+        if (context instanceof ConversationActivity) {
+            ((ConversationActivity) context).quoteMessage(message.message);
+        }
     }
 
     @MessageContextMenuItem(tag = MessageContextMenuItemTags.TAG_CHANEL_PRIVATE_CHAT, title = "私聊", icon = R.drawable.ic_menu_private_chat, priority = 12)
@@ -180,6 +188,11 @@ public abstract class NormalMessageContentViewHolder extends MessageContentViewH
                     return true;
                 }
             }
+        }
+
+        // 通知、通话记录、发送中/失败、AI 流式回复中的消息不能引用
+        if (MessageContextMenuItemTags.TAG_QUOTE.equals(tag)) {
+            return uiMessage.isStreaming || !(context instanceof ConversationActivity) || !QuoteInfo.canQuote(message);
         }
 
         if (uiMessage.message.content instanceof NotificationMessageContent && MessageContextMenuItemTags.TAG_FORWARD.equals(tag)) {

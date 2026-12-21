@@ -6,6 +6,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 import cn.wildfire.chat.kit.common.OperateResult;
 import cn.wildfirechat.message.Message;
+import cn.wildfirechat.message.TextMessageContent;
 import cn.wildfirechat.model.Conversation;
 import cn.wildfirechat.remote.ChatManager;
 import cn.wildfirechat.remote.SendMessageCallback;
@@ -26,6 +27,10 @@ public class ForwardViewModel extends ViewModel {
                 continue;
             }
             message.conversation = targetConversation;
+            // 转发时不带引用（同微信）：引用的上下文在别的会话里没有意义
+            if (message.content instanceof TextMessageContent) {
+                ((TextMessageContent) message.content).setQuoteInfo(null);
+            }
             ChatManager.Instance().sendMessage(message, new SendMessageCallback() {
                 @Override
                 public void onSuccess(long messageUid, long timestamp) {

@@ -6,25 +6,53 @@
 
     <include layout="@layout/toolbar" />
 
-    <ScrollView
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:layout_height="match_parent">
 
-        <!-- match_parent 宽度：Markdown 表格按 TextView 宽度绘制，需要确定的宽度 -->
-        <cn.wildfire.chat.kit.widget.LinkUnderlineTextView
-            android:id="@+id/contentTextView"
+        <ScrollView
             android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+            <!-- match_parent 宽度：Markdown 表格按 TextView 宽度绘制，需要确定的宽度 -->
+            <cn.wildfire.chat.kit.widget.LinkUnderlineTextView
+                android:id="@+id/contentTextView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:autoLink="phone|email|map|web"
+                android:linksClickable="true"
+                android:lineSpacingExtra="2dp"
+                android:paddingLeft="16dp"
+                android:paddingTop="16dp"
+                android:paddingRight="16dp"
+                android:paddingBottom="24dp"
+                android:textColor="@color/ink"
+                android:textColorLink="@color/message_text_link_receive_dark"
+                android:textSize="16sp" />
+        </ScrollView>
+
+        <!-- 从引用进入且原消息在本地时显示：回到会话并定位到原消息（同微信） -->
+        <TextView
+            android:id="@+id/locateTextView"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:autoLink="phone|email|map|web"
-            android:linksClickable="true"
-            android:lineSpacingExtra="2dp"
-            android:paddingLeft="16dp"
-            android:paddingTop="16dp"
-            android:paddingRight="16dp"
-            android:paddingBottom="24dp"
+            android:layout_gravity="bottom|start"
+            android:layout_marginStart="24dp"
+            android:layout_marginBottom="32dp"
+            android:background="@drawable/shape_locate_pill"
+            android:clickable="true"
+            android:elevation="4dp"
+            android:focusable="true"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:paddingStart="18dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="10dp"
+            android:text="定位到聊天位置  ›"
             android:textColor="@color/ink"
-            android:textColorLink="@color/message_text_link_receive_dark"
-            android:textSize="16sp" />
-    </ScrollView>
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+    </FrameLayout>
 </LinearLayout>

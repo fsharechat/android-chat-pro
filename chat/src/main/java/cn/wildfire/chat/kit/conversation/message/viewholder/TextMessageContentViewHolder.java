@@ -8,6 +8,7 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.text.TextUtils;
 import android.view.View;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -43,6 +44,9 @@ import cn.wildfire.chat.kit.widget.dialog.FshareContextMenu;
 import cn.wildfirechat.chat.R;
 import cn.wildfirechat.message.Message;
 import cn.wildfirechat.message.MessageContent;
+import cn.wildfirechat.message.QuoteInfo;
+import cn.wildfirechat.message.notification.RecallMessageContent;
+import cn.wildfirechat.remote.ChatManager;
 import cn.wildfirechat.message.TextMessageContent;
 import cn.wildfirechat.message.core.MessageDirection;
 import cn.wildfirechat.message.core.MessageStatus;
@@ -60,6 +64,9 @@ public class TextMessageContentViewHolder extends NormalMessageContentViewHolder
 
     @Bind(R.id.progressBar)
     ProgressBar progressBar;
+
+    @Bind(R.id.quoteTextView)
+    TextView quoteTextView;
 
     // 超过阈值的消息默认折叠为纯文本摘要，点「查看全文」进入全文页（TextPreviewActivity）
     // 渲染完整 Markdown，与 iOS 一致
@@ -87,6 +94,8 @@ public class TextMessageContentViewHolder extends NormalMessageContentViewHolder
         int reservedWidth = UIUtils.dip2Px(102);
         textMaxWidth = Math.min(UIUtils.dip2Px(340), UIUtils.getDisplayWidth() - reservedWidth) - UIUtils.dip2Px(32);
         contentTextView.setMaxWidth(textMaxWidth);
+        // 引用块最宽与气泡一致（气泡 = 文字最大宽度 + 左右 padding 32dp）
+        quoteTextView.setMaxWidth(textMaxWidth + UIUtils.dip2Px(32));
         markwon = Markwon.builder(activity)
                 // 聊天里粘贴的多行文本只有单个 \n，CommonMark 会当软换行渲染成空格，这里保留为换行
                 .usePlugin(SoftBreakAddsNewLinePlugin.create())
@@ -106,6 +115,7 @@ public class TextMessageContentViewHolder extends NormalMessageContentViewHolder
             blinkAnimator = null;
         }
         String text = ((TextMessageContent) message.message.content).getContent();
+        bindQuote(((TextMessageContent) message.message.content).getQuoteInfo(), message.isStreaming);
         boolean isReceived = message.message.direction == MessageDirection.Receive;
         if (message.isStreaming) {
             // 流式消息保持展开，结束后也不会突然收起
@@ -230,6 +240,44 @@ public class TextMessageContentViewHolder extends NormalMessageContentViewHolder
         int position = getAdapterPosition();
         if (layoutManager instanceof LinearLayoutManager && position != RecyclerView.NO_POSITION) {
             ((LinearLayoutManager) layoutManager).scrollToPositionWithOffset(position, 0);
+        }
+    }
+
+    private void bindQuote(QuoteInfo quoteInfo, boolean streaming) {
+        if (quoteInfo == null || streaming) {
+            quoteTextView.setVisibility(View.GONE);
+            return;
+        }
+        quoteTextView.setVisibility(View.VISIBLE);
+        quoteTextView.setText(quoteInfo.userDisplayName + ": " + quoteInfo.digest);
+    }
+
+    /**
+     * 点引用块：进入全文页查看被引用的内容。原消息还在本地且是文本时显示全文（摘要最多 100 字），
+     * 否则显示引用时存下的摘要
+     */
+    @OnClick(R.id.quoteTextView)
+    public void onQuoteClick(View view) {
+        QuoteInfo quoteInfo = ((TextMessageContent) message.message.content).getQuoteInfo();
+        if (quoteInfo == null) {
+            return;
+        }
+        String text = quoteInfo.digest;
+        Message original = ChatManager.Instance().getMessageByUid(quoteInfo.messageUid);
+        // 原消息在本地、属于当前会话且没被撤回时，全文页显示「定位到聊天位置」
+        boolean locatable = original != null && original.messageId > 0
+                && original.conversation != null && original.conversation.equals(message.message.conversation)
+                && !(original.content instanceof RecallMessageContent);
+        if (locatable && original.content instanceof TextMessageContent) {
+            String full = ((TextMessageContent) original.content).getContent();
+            if (!TextUtils.isEmpty(full)) {
+                text = full;
+            }
+        }
+        if (locatable) {
+            TextPreviewActivity.start(context, text, message.message.conversation, original.messageId);
+        } else {
+            TextPreviewActivity.start(context, text);
         }
     }
 

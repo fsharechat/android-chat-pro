@@ -10,6 +10,42 @@
         android:orientation="vertical"
         android:clipChildren="false"
         android:clipToPadding="false">
+        <!-- 待发送的引用：长按消息选「引用」后出现，发送文字或点 × 后消失 -->
+        <LinearLayout
+            android:id="@+id/quoteBarLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/shape_quote_block"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:visibility="gone">
+            <TextView
+                android:id="@+id/quoteBarTextView"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:textColor="@color/quote_block_text"
+                android:textSize="13sp" />
+            <ImageView
+                android:id="@+id/quoteBarCloseImageView"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:padding="12dp"
+                android:scaleType="fitCenter"
+                android:contentDescription="取消引用"
+                android:src="@drawable/ic_composer_close"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true" />
+        </LinearLayout>
         <FrameLayout
             android:id="@+id/composerDock"
             android:layout_width="match_parent"
