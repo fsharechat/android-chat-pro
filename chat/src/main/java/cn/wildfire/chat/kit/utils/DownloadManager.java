@@ -38,9 +38,13 @@ public class DownloadManager {
         download(url, saveDir, listener);
     }
 
-    public void download(final String url, final String saveDir, String name, final OnDownloadListener listener) {
+    /**
+     * @return 下载请求，可用于取消；取消后会回调 {@link OnDownloadListener#onFail()}
+     */
+    public Call download(final String url, final String saveDir, String name, final OnDownloadListener listener) {
         Request request = new Request.Builder().url(url).build();
-        okHttpClient.newCall(request).enqueue(new Callback() {
+        Call downloadCall = okHttpClient.newCall(request);
+        downloadCall.enqueue(new Callback() {
             @Override
             public void onFailure(Call call, IOException e) {
                 // 下载失败
@@ -58,6 +62,9 @@ public class DownloadManager {
                 String fileName = TextUtils.isEmpty(name) ? getNameFromUrl(url) : name;
                 try {
                     is = response.body().byteStream();
+                    if (!response.isSuccessful()) {
+                        throw new IOException("download fail, http code " + response.code());
+                    }
                     long total = response.body().contentLength();
                     File file = new File(savePath, fileName);
                     fos = new FileOutputStream(file);
@@ -94,6 +101,7 @@ public class DownloadManager {
                 }
             }
         });
+        return downloadCall;
     }
 
     /**

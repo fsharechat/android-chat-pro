@@ -23,19 +23,90 @@
         android:background="@android:color/transparent"
         android:foregroundGravity="center" />
 
-    <ProgressBar
-        android:id="@+id/loading"
-        style="@android:style/Widget.DeviceDefault.Light.ProgressBar"
-        android:layout_width="30dp"
-        android:layout_height="30dp"
+    <!-- 视频未下载时的加载进度 -->
+    <FrameLayout
+        android:id="@+id/loadingLayout"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
         android:layout_centerInParent="true"
-        android:visibility="visible" />
+        android:background="@drawable/bg_video_circle"
+        android:visibility="gone">
+
+        <ProgressBar
+            android:id="@+id/loading"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="false"
+            android:max="100"
+            android:progressDrawable="@drawable/video_loading_ring" />
+
+        <TextView
+            android:id="@+id/loadingTextView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:textColor="@android:color/white"
+            android:textSize="13sp" />
+    </FrameLayout>
 
     <ImageView
         android:id="@+id/btnVideo"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:layout_centerInParent="true"
-        android:src="@mipmap/img_video_play_session"
+        android:src="@drawable/ic_video_play_circle"
         android:visibility="gone" />
+
+    <!-- 播放控制：播放/暂停、时间、进度条 -->
+    <LinearLayout
+        android:id="@+id/videoControls"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:background="@drawable/bg_video_controls"
+        android:orientation="vertical"
+        android:paddingTop="24dp"
+        android:paddingBottom="24dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
+
+            <ImageView
+                android:id="@+id/playPauseButton"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_video_circle"
+                android:contentDescription="播放/暂停"
+                android:padding="8dp"
+                android:src="@drawable/ic_video_pause" />
+
+            <TextView
+                android:id="@+id/videoTimeTextView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:textColor="@android:color/white"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <SeekBar
+            android:id="@+id/videoSeekBar"
+            android:layout_width="match_parent"
+            android:layout_height="32dp"
+            android:background="@null"
+            android:maxHeight="4dp"
+            android:minHeight="4dp"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:progressDrawable="@drawable/video_seek_progress"
+            android:splitTrack="false"
+            android:thumb="@drawable/video_seek_thumb" />
+    </LinearLayout>
 </cn.wildfire.chat.kit.widget.SwipeDismissLayout>

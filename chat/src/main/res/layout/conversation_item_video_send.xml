@@ -28,10 +28,10 @@
 
     <ImageView
         android:id="@+id/playImageView"
-        android:layout_width="30dp"
-        android:layout_height="30dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:layout_centerInParent="true"
-        android:src="@mipmap/img_video_play_session"
+        android:src="@drawable/ic_video_play_circle"
         android:visibility="gone" />
 
     <!-- 视频时长，封面右下角 -->

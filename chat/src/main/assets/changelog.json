@@ -1,5 +1,20 @@
 [
   {
+    "versionName": "2.0.44",
+    "versionCode": 20044,
+    "date": "2026-12-23",
+    "changes": [
+      {
+        "type": "improve",
+        "content": "视频播放界面增加进度条和播放时间，可拖动跳转、暂停和继续；点开视频直接播放，未下载的视频显示加载进度。"
+      },
+      {
+        "type": "improve",
+        "content": "视频消息的播放按钮更大更醒目，浅色和灰色封面上也能看清。"
+      }
+    ]
+  },
+  {
     "versionName": "2.0.43",
     "versionCode": 20043,
     "date": "2026-12-21",

@@ -90,7 +90,7 @@
                 android:layout_width="16dp"
                 android:layout_height="16dp"
                 android:layout_gravity="center"
-                android:src="@mipmap/img_video_play_session"
+                android:src="@drawable/ic_video_play_circle"
                 android:visibility="gone" />
         </FrameLayout>
     </LinearLayout>
